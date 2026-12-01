@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+# Local settings of Claude Code (also launch.json): not for the public repository.
+.claude/
+# Backups contain a child's real answers; the repository is public.
+taal-app-backup-*.json
+# A maths backup saved here by mistake must not go online either.
+reken-app-backup-*.json

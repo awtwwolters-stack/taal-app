@@ -1,0 +1,289 @@
+:root {
+  --bg: #f1eff9;
+  --card-bg: #ffffff;
+  --text: #223;
+  --primary: #6b5bb5;
+  --primary-dark: #51439e;
+  --accent: #4a7fd6;
+  --hint-bg: #fff6e0;
+  --hint-text: #7a5a00;
+  --correct-bg: #e3f7ec;
+  --correct-text: #1c7a4d;
+  --solution-bg: #fdeeee;
+  --solution-text: #a33;
+  --border: #dfdbee;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  font-family: 'Segoe UI', Verdana, Arial, sans-serif;
+  color: var(--text);
+  padding: 24px 16px;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 24px;
+  padding: 40px 32px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  text-align: center;
+}
+
+.hidden { display: none !important; }
+
+h1 { font-size: 1.8rem; margin-bottom: 24px; }
+h2.prompt { font-size: 2.2rem; margin: 24px 0; word-break: break-word; }
+h3 { font-size: 1.1rem; color: var(--primary-dark); margin-bottom: 8px; }
+
+.big-button {
+  font-size: 1.3rem;
+  padding: 18px 28px;
+  border: none;
+  border-radius: 16px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 12px;
+  transition: background 0.15s ease;
+}
+
+.big-button:hover { background: var(--primary-dark); }
+.big-button:active { transform: scale(0.98); }
+
+.progress {
+  height: 10px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.answer-fields {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.answer-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  color: #567;
+}
+
+.answer-input-field {
+  font-size: 2rem;
+  text-align: center;
+  width: 340px; /* a whole word, e.g. "verjaardagsfeest" */
+  max-width: 100%;
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  outline-color: var(--accent);
+}
+
+.muted { color: #789; font-size: 0.9rem; }
+.sync-warning { max-width: 30rem; margin: 0.5rem auto 1rem; padding: 0.5rem 0.75rem; border-radius: 10px; background: #fff4d6; color: #6b4a00; font-size: 0.9rem; }
+
+/* Saving failed (saveState in js/storage.js): on every screen, also during practice. */
+.save-warning {
+  max-width: 480px; width: 100%; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; font-weight: 600;
+  background: var(--solution-bg); color: var(--solution-text); border: 2px solid var(--solution-text);
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 1rem;
+  margin-top: 16px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.profile-buttons { display: flex; flex-direction: column; gap: 12px; }
+.profile-button { font-size: 1.6rem; margin-top: 0; }
+
+/* Week dots ma-zo: a day with a finished session is filled. Never shows a "lost" state. */
+.week { margin: 16px 0; }
+.week-dots { display: flex; justify-content: center; gap: 10px; }
+.week-dot { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.8rem; color: #789; }
+.week-dot .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); background: #fff; }
+.week-dot.done .dot { background: var(--primary); border-color: var(--primary); }
+.week-dot.today .day { font-weight: 700; color: var(--text); }
+.week-message { margin: 8px 0 0; font-weight: 600; color: var(--primary-dark); }
+
+.star-total, .summary-stars { font-size: 1.3rem; font-weight: 700; color: #b8860b; margin: 8px 0; }
+.weeks-in-row { color: var(--primary-dark); font-weight: 600; }
+
+.family-goal { background: #fff6e0; color: #7a5a00; border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+.family-goal-fields { border: 2px solid var(--border); border-radius: 12px; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.family-goal-fields legend { font-weight: 600; padding: 0 4px; }
+
+.celebrations { list-style: none; padding: 0; margin: 8px 0 16px; }
+.celebrations li { background: var(--correct-bg); color: var(--correct-text); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-weight: 600; }
+
+.setup-list { text-align: left; padding-left: 18px; }
+.setup-list .link-button { margin: 0 0 0 6px; font-size: 0.95rem; }
+.profile-form { text-align: left; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.profile-form h2 { font-size: 1.2rem; margin: 8px 0 0; }
+.profile-form label { display: flex; flex-direction: column; gap: 4px; font-size: 1rem; }
+.profile-form input[type="text"], .profile-form input[type="date"], .profile-form select {
+  font-size: 1.1rem; padding: 10px; border: 2px solid var(--border); border-radius: 10px; background: #fff;
+}
+.form-error { color: var(--solution-text); min-height: 1em; margin: 0; }
+.sync-block { text-align: left; border-top: 2px solid var(--border); margin-top: 20px; padding-top: 8px; }
+.sync-block h2 { font-size: 1.2rem; margin: 8px 0 0; }
+.link-button.danger { color: var(--solution-text); }
+
+/* During practice: card at the top and compact, so the question, any hint and the answer box
+   all stay above the iPad keyboard. The parent link is hidden meanwhile.
+   --fit (set by fitSessionToScreen in app.js) shrinks the text step by step until everything fits. */
+body.in-session { --fit: 1; justify-content: flex-start; padding-top: 12px; }
+body.in-session .card { padding: 18px 22px; }
+body.in-session h2.prompt { font-size: calc(2rem * var(--fit)); margin: 12px 0; }
+body.in-session h2.prompt.long { font-size: calc(1.4rem * var(--fit)); }
+body.in-session .answer-fields { margin: 10px 0; }
+/* Never below 16px: smaller input text makes the iPad zoom in. */
+body.in-session .answer-input-field { font-size: max(16px, calc(2rem * var(--fit))); padding: calc(14px * var(--fit)); }
+body.in-session .big-button { margin-top: 8px; font-size: calc(1.3rem * var(--fit)); padding: calc(18px * var(--fit)) 28px; }
+body.in-session .feedback { font-size: calc(1.15rem * var(--fit)); }
+body.in-session .footer { display: none; }
+.feedback:empty { min-height: 0; margin: 0; }
+
+/* Progress bar with the pause button on the right. */
+.session-top { display: flex; align-items: center; gap: 12px; }
+.session-top .progress { flex: 1; }
+.pause-button {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border);
+  background: #fff; font-size: 1.1rem; cursor: pointer; padding: 0; color: var(--text);
+}
+
+/* Question with the 🔊 read-aloud button next to it (groep 3-4 only). */
+.prompt-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.speak-button {
+  flex: none; width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--border);
+  background: #fff; font-size: 1.5rem; cursor: pointer; padding: 0;
+}
+.speak-button:active { transform: scale(0.95); }
+
+/* iPad in landscape with the keyboard up leaves only ~330px of visible height: use the width
+   instead. Question on the left; answer boxes, hint and buttons on the right.
+   The class is set by fitSessionToScreen (app.js) from the visible area (visualViewport): a media
+   query on height never matched on a real iPad, where the keyboard covers the page instead of
+   making it shorter. */
+body.in-session.wide-short .card { max-width: 900px; padding: 10px 18px; }
+body.in-session.wide-short #screen-session { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: start; }
+body.in-session.wide-short #screen-session .session-top { grid-column: 1 / -1; }
+body.in-session.wide-short #screen-session .prompt-row { grid-column: 1; grid-row: 2; }
+body.in-session.wide-short #answer-area { grid-column: 2; grid-row: 2 / span 2; }
+body.in-session.wide-short #feedback { grid-column: 2; grid-row: 4; }
+body.in-session.wide-short #next-button { grid-column: 2; grid-row: 5; }
+body.in-session.wide-short h2.prompt { font-size: calc(1.6rem * var(--fit)); margin: 8px 0; }
+body.in-session.wide-short h2.prompt.long { font-size: calc(1.2rem * var(--fit)); }
+body.in-session.wide-short .answer-fields { margin: 6px 0; }
+body.in-session.wide-short .answer-input-field { font-size: max(16px, calc(1.6rem * var(--fit))); padding: calc(8px * var(--fit)); }
+body.in-session.wide-short .feedback { font-size: calc(1rem * var(--fit)); }
+.feedback {
+  min-height: 1.6em;
+  font-size: 1.15rem;
+  border-radius: 12px;
+  padding: 0;
+  margin: 8px 0;
+}
+
+.feedback-hint {
+  background: var(--hint-bg);
+  color: var(--hint-text);
+  padding: 14px;
+}
+
+.feedback-correct {
+  background: var(--correct-bg);
+  color: var(--correct-text);
+  padding: 14px;
+  font-weight: 600;
+}
+
+.feedback-solution {
+  background: var(--solution-bg);
+  color: var(--solution-text);
+  padding: 14px;
+}
+
+/* The same wrong answer typed again: the tip lights up twice so the eye goes to it. */
+.feedback-again {
+  animation: feedback-again 0.5s ease-in-out 2;
+}
+@keyframes feedback-again {
+  50% { box-shadow: 0 0 0 4px var(--hint-text); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback-again { animation: none; box-shadow: 0 0 0 3px var(--hint-text); }
+}
+
+.summary-count { color: #789; margin: 0; }
+.summary-score { font-size: 1.6rem; font-weight: 700; color: var(--primary-dark); margin: 4px 0 20px; }
+
+.summary-columns {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.summary-columns > div { flex: 1; }
+
+.summary-columns ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.summary-columns li {
+  padding: 6px 0;
+  font-size: 0.95rem;
+}
+
+.summary-columns li.empty { color: #99a; font-style: italic; }
+
+.footer {
+  margin-top: 16px;
+  font-size: 0.8rem;
+}
+
+.footer a {
+  color: #99a;
+  text-decoration: none;
+}
+
+.footer a:hover { text-decoration: underline; }
+
+@media (max-width: 420px) {
+  .summary-columns { flex-direction: column; }
+}
+
+.diagnostics { color: #aab; font-size: 0.7rem; margin: 6px 0 0; max-width: 480px; word-break: break-word; }

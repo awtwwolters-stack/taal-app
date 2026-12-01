@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Scheidingstest</title>
+  <style>
+    body { font-family: Verdana, Arial, sans-serif; padding: 24px; color: #223; background: #f1eff9; }
+    button { font-size: 1.1rem; padding: 12px 20px; border: none; border-radius: 12px; background: #6b5bb5; color: #fff; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    #summary { font-weight: bold; }
+    h2 { font-size: 1.05rem; margin: 18px 0 4px; }
+    li { margin: 2px 0; list-style: none; }
+    ul { padding: 0; margin: 0; }
+    .ok::before { content: '✓ '; color: #1c7a4d; }
+    .bad { color: #a33; font-weight: bold; }
+    .bad::before { content: '✗ '; }
+    iframe { width: 1024px; height: 768px; border: 1px solid #dfdbee; display: block; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Scheidingstest: Taal App en Reken App op één adres</h1>
+  <p>Met testkinderen en een nagemaakte cloud. De test wist eerst de opslag van dit testadres (poort 8770). Daar staan geen echte gegevens.</p>
+  <button id="start" type="button">Start de test</button>
+  <p id="summary"></p>
+  <div id="results"></div>
+  <div id="pages"></div>
+  <script src="/separation.js"></script>
+</body>
+</html>

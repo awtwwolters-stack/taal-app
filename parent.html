@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl" data-version="2026-12-01.1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taal App — Ouder overzicht</title>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <style>
+    body { font-family: Verdana, Arial, sans-serif; padding: 24px; color: #223; background: #f7f9f8; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.15rem; margin-top: 32px; }
+    table { border-collapse: collapse; width: 100%; background: white; margin: 8px 0 16px; }
+    th, td { border: 1px solid #dde; padding: 6px 8px; font-size: 0.85rem; text-align: left; vertical-align: top; }
+    th { background: #f1eff9; }
+    .not-implemented { color: #99a; font-style: italic; }
+    a { color: #6b5bb5; }
+    details { background: white; border: 1px solid #dde; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+    summary { cursor: pointer; font-size: 0.95rem; }
+    .stopped { color: #a33; }
+    .backup { background: white; border: 1px solid #dde; border-radius: 8px; padding: 12px 16px; }
+    .backup button, .backup label { font-size: 0.95rem; padding: 8px 14px; margin-right: 8px; border-radius: 8px; border: 1px solid #6b5bb5; background: white; color: #51439e; cursor: pointer; display: inline-block; }
+    #backup-message { font-weight: bold; }
+    #backup-message.error { color: #a33; }
+    .save-warning { background: #fdeeee; color: #a33; border: 2px solid #a33; border-radius: 8px; padding: 10px 14px; font-weight: bold; }
+    .hidden { display: none; }
+    .selftest { background: white; border: 1px solid #dde; border-radius: 8px; padding: 12px 16px; margin-top: 16px; }
+    .selftest button { font-size: 0.95rem; padding: 8px 14px; border-radius: 8px; border: 1px solid #6b5bb5; background: white; color: #51439e; cursor: pointer; }
+    #selftest-result { font-size: 0.9rem; white-space: pre-line; margin-bottom: 0; }
+    #selftest-result.error { color: #a33; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">&larr; Terug naar de app</a> &middot; <span id="app-version"></span></p>
+  <h1>Ouder overzicht — waarom kiest de app wat het kiest</h1>
+
+  <p id="save-warning" class="save-warning hidden" role="alert">⚠️ Opslaan lukt niet in deze browser: de opslag is vol of staat uit (bijvoorbeeld in een privévenster). De taal-app en de Reken App delen die ruimte. Wis geen websitegegevens: dan verdwijnt de voortgang van beide apps.</p>
+
+  <section class="backup">
+    <p id="backup-status"></p>
+    <button id="backup-button" type="button">Maak back-up</button>
+    <label>Zet back-up terug <input id="restore-input" type="file" hidden></label>
+    <p id="backup-message"></p>
+    <p id="precloud" class="hidden">Reservekopie van deze iPad van vóór het synchroniseren:
+      <button id="precloud-button" type="button">Download</button></p>
+    <details>
+      <summary>Werken deze knoppen niet? Gebruik kopi&euml;ren en plakken</summary>
+      <p>1. Tik op <strong>Kopieer back-up</strong> en plak de tekst in Notities of mail hem naar jezelf.<br>
+         2. Terugzetten: plak die tekst in het vak hieronder en tik op <strong>Zet geplakte back-up terug</strong>.</p>
+      <button id="copy-backup-button" type="button">Kopieer back-up</button>
+      <button id="paste-restore-button" type="button">Zet geplakte back-up terug</button>
+      <textarea id="backup-text" rows="6" style="width: 100%; margin-top: 8px;" placeholder="Plak hier een back-up om terug te zetten"></textarea>
+    </details>
+  </section>
+
+  <section class="selftest">
+    <button id="selftest-button" type="button">Controleer de app op dit apparaat</button>
+    <p id="selftest-result">Controleert de opslagnamen, de back-up, het samenvoegen van iPads, de niveauregels en alle opdrachten.</p>
+  </section>
+
+  <h2>Overzicht per kind (laatste 7 dagen)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Kind</th><th>Groep</th><th>Sessies</th><th>Minuten</th><th>Opdrachten</th><th>Meteen goed</th>
+        <th>Niveaus</th><th>Gemiddeld niveau nu</th><th>Sterren</th>
+      </tr>
+    </thead>
+    <tbody id="overview-body"></tbody>
+  </table>
+
+  <p><label>Toon: <select id="child-select"></select></label></p>
+  <p id="parent-stars"></p>
+
+  <h2>Sessies</h2>
+  <p>Tik op een sessie om elke opdracht te zien: wat er geantwoord is, hoeveel hulp nodig was, en waarom de app de opdracht koos.</p>
+  <div id="parent-sessions"></div>
+
+  <h2>Vaardigheden</h2>
+  <p id="skills-choose-child" class="hidden">Kies hierboven één kind om de vaardigheden te zien.</p>
+  <div id="skills-section">
+  <p>Per vaardigheid: huidig niveau, recent slagingspercentage, aantal pogingen, wanneer voor het laatst geoefend, en de reden waarom de app deze vaardigheid nu wel/niet zou kiezen.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Vaardigheid</th>
+        <th>Domein</th>
+        <th>Niveau</th>
+        <th>Recent succes</th>
+        <th>Pogingen</th>
+        <th>Laatst geoefend</th>
+        <th>Status</th>
+        <th>Reden</th>
+        <th>Laatste niveauwijziging</th>
+      </tr>
+    </thead>
+    <tbody id="parent-table-body"></tbody>
+  </table>
+  </div>
+
+  <script src="js/utils.js?v=2026-12-01.1"></script>
+  <script src="js/storage.js?v=2026-12-01.1"></script>
+  <script src="js/profiles.js?v=2026-12-01.1"></script>
+  <script src="js/motivation.js?v=2026-12-01.1"></script>
+  <script src="js/mastery.js?v=2026-12-01.1"></script>
+  <script src="js/hints.js?v=2026-12-01.1"></script>
+  <script src="curriculum/index.js?v=2026-12-01.1"></script>
+  <script src="js/exercises/index.js?v=2026-12-01.1"></script>
+  <script src="js/selftest.js?v=2026-12-01.1"></script>
+  <script src="js/parent.js?v=2026-12-01.1"></script>
+  <script src="js/cloud-config.js?v=2026-12-01.1"></script>
+  <script type="module" src="js/cloud.js?v=2026-12-01.1"></script>
+</body>
+</html>
