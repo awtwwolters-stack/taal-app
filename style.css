@@ -168,7 +168,7 @@ body.in-session h2.prompt.long { font-size: calc(1.4rem * var(--fit)); }
 body.in-session .answer-fields { margin: 10px 0; }
 /* Never below 16px: smaller input text makes the iPad zoom in. */
 body.in-session .answer-input-field { font-size: max(16px, calc(2rem * var(--fit))); padding: calc(14px * var(--fit)); }
-body.in-session .big-button { margin-top: 8px; font-size: calc(1.3rem * var(--fit)); padding: calc(18px * var(--fit)) 28px; }
+body.in-session .big-button { min-height: 44px; margin-top: 8px; font-size: calc(1.3rem * var(--fit)); padding: calc(18px * var(--fit)) 28px; }
 body.in-session .feedback { font-size: calc(1.15rem * var(--fit)); }
 body.in-session .footer { display: none; }
 .feedback:empty { min-height: 0; margin: 0; }
@@ -287,3 +287,25 @@ body.in-session.wide-short .feedback { font-size: calc(1rem * var(--fit)); }
 }
 
 .diagnostics { color: #aab; font-size: 0.7rem; margin: 6px 0 0; max-width: 480px; word-break: break-word; }
+
+/* Letter keyboard and tiles (js/letter-input.js): no text box, so no iPad keyboard. The page needs
+   more width for ten keys in a row; a key never gets smaller than 44px (a finger). */
+body.in-session.letters .card { max-width: 760px; }
+.letter-input { width: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.letter-answer {
+  min-height: calc(64px * var(--fit, 1)); padding: 4px 12px; margin: 8px auto; max-width: 460px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  border: 2px solid var(--border); border-radius: 14px; background: #fff;
+  font-size: calc(2rem * var(--fit, 1)); line-height: 1.2; overflow-wrap: anywhere;
+}
+.letter-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.letter-key {
+  flex: 1 1 0; min-width: 44px; max-width: 72px; height: max(44px, calc(56px * var(--fit, 1))); padding: 0;
+  border: 2px solid var(--border); border-radius: 10px; background: #fff; color: var(--text);
+  font-family: inherit; font-size: max(20px, calc(1.6rem * var(--fit, 1))); cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.letter-key:active, .letter-key.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.letter-key.wide { flex-grow: 1.4; max-width: 100px; }
+.letter-key.tile { flex: 0 0 auto; min-width: 64px; max-width: none; padding: 0 12px; border-color: var(--primary); }
+.letter-key.tile:disabled { opacity: 0.25; background: #fff; color: var(--text); cursor: default; }

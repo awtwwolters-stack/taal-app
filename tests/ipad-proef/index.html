@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>iPad-proef Taal App</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="proef.css">
+</head>
+<body>
+  <p id="not-approved" class="save-warning hidden">De woorden zijn nog niet door de ouder nagekeken. Laat nog niemand hiermee oefenen.</p>
+  <main class="card">
+    <section id="screen-menu" class="screen">
+      <h1>iPad-proef</h1>
+      <p>Deze proef test alleen geluid en schrijven. Er wordt <strong>niets bewaard of verstuurd</strong>. Vul geen namen in. Herlaadt de pagina, dan begint de uitslag opnieuw: <strong>maak na elk onderdeel een foto van de uitslag.</strong></p>
+      <div class="proef-choices">
+        <label>Welke iPad? <select id="device-ipad"><option value="">Kies…</option><option>Oude iPad</option><option>Nieuwere iPad</option></select></label>
+        <label>iOS-versie (Instellingen → Algemeen → Info) <select id="device-ios"><option value="">Kies…</option></select></label>
+        <label>Wie luistert? <select id="device-listener"><option value="">Kies…</option><option>Kent de woorden nog niet</option><option>Heeft de woorden al gezien</option></select></label>
+      </div>
+      <p id="voice-status" class="muted">Nederlandse stem zoeken…</p>
+      <h2>Voor volwassenen</h2>
+      <button id="go-listen" class="big-button needs-voice" type="button" disabled>1. Luisteren</button>
+      <button id="listen-new" class="link-button needs-voice" type="button" disabled>Nieuwe luisteraar (begint opnieuw, zonder de antwoorden te laten zien)</button>
+      <button id="go-sounds" class="big-button needs-voice" type="button" disabled>2. Losse klanken</button>
+      <button id="go-write" class="big-button" type="button">3. Schrijven</button>
+      <h2>Ook voor een kind, als het bij jou goed ging</h2>
+      <button id="go-session" class="big-button needs-voice" type="button" disabled>4. Hele opdracht</button>
+      <h2>Daarna</h2>
+      <button id="go-questions" class="big-button secondary" type="button">5. Vragen na de hele opdracht</button>
+      <button id="go-result" class="big-button secondary" type="button">Uitslag (maak een foto)</button>
+      <button id="check-button" class="link-button" type="button">Controleer deze proef op dit apparaat</button>
+      <p id="check-result" class="check-result"></p>
+    </section>
+
+    <section id="screen-listen" class="screen hidden">
+      <h1>Luisteren</h1>
+      <p id="listen-intro">Pak papier. Je hoort het woord, een zin en weer het woord. Schrijf het woord op, het liefst na hooguit 2 keer luisteren. De antwoorden zie je pas aan het eind.</p>
+      <p id="listen-progress" class="proef-progress"></p>
+      <button id="listen-normal" class="big-button" type="button">🔊 Luister</button>
+      <button id="listen-slow" class="big-button secondary" type="button">🐢 Luister langzaam</button>
+      <p id="listen-status" class="muted"></p>
+      <button id="listen-next" class="big-button" type="button">Opgeschreven, volgende</button>
+      <button class="link-button to-menu" type="button">Stop</button>
+    </section>
+
+    <section id="screen-reveal" class="screen hidden">
+      <h1>Nakijken</h1>
+      <p>Verander je papier niet meer. Tik per woord of je het precies zo had geschreven.</p>
+      <div id="reveal-list"></div>
+      <button id="listen-again" class="link-button" type="button">Luisteren opnieuw doen (wist deze uitslag)</button>
+      <button class="big-button to-menu" type="button">Klaar</button>
+    </section>
+
+    <section id="screen-sounds" class="screen hidden">
+      <h1>Losse klanken</h1>
+      <p>Klinkt het als de <strong>klank</strong> die de leerkracht zegt, dus niet als de letternaam? Twijfel je, laat het dan open en vraag het na.</p>
+      <div id="sounds-list"></div>
+      <button class="big-button to-menu" type="button">Klaar</button>
+    </section>
+
+    <section id="screen-write" class="screen hidden">
+      <h1>Schrijven</h1>
+      <p><strong>Alleen voor volwassenen:</strong> sommige woorden zijn expres fout.</p>
+      <div id="write-ways" class="way-buttons"></div>
+      <p id="write-progress" class="proef-progress"></p>
+      <p id="write-task" class="write-task"></p>
+      <div id="write-input" class="write-input"></div>
+      <button id="write-check" class="big-button" type="button">Controleer</button>
+      <p id="write-feedback" class="feedback"></p>
+      <div id="write-blame" class="hidden">
+        <button id="blame-ipad" class="big-button secondary" type="button">De iPad veranderde het</button>
+        <button id="blame-self" class="big-button secondary" type="button">Ik typte zelf iets anders</button>
+      </div>
+      <h2>Probeer ook en vul in</h2>
+      <p class="muted">Tik op woordsuggesties als je die ziet. Probeer de dicteerknop en, als je die hebt, een Pencil en een los toetsenbord. Dicteer alleen een testwoord: de iPad kan je stem naar Apple sturen.</p>
+      <div id="write-questions"></div>
+      <div id="write-changes" class="write-changes"></div>
+      <button id="write-reset" class="link-button" type="button">Wis de uitslag van deze manier</button>
+      <button class="big-button to-menu" type="button">Klaar</button>
+    </section>
+
+    <section id="screen-choose" class="screen hidden">
+      <h1>Hele opdracht</h1>
+      <p>Geef eerst een fout antwoord, zodat je ook de lange hint ziet. Doe dit voor elke manier staand <strong>en</strong> liggend.</p>
+      <p>Luister vaker. Tik midden in het geluid op pauze, "Volgende", "Stop" en ga ook een keer naar een andere app. Zet daarna het volume uit en tik op "Ik hoor niets".</p>
+      <div id="choose-ways"></div>
+      <button class="link-button to-menu" type="button">Terug</button>
+    </section>
+
+    <!-- The same parts as the exercise in the app's index.html, and "Ik hoor niets". -->
+    <section id="screen-session" class="screen hidden">
+      <div class="session-top">
+        <div class="progress" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+        <button id="pause-button" class="pause-button" type="button" aria-label="Pauze">⏸</button>
+      </div>
+      <div class="prompt-row">
+        <h2 id="exercise-prompt" class="prompt"></h2>
+        <button id="speak-button" class="speak-button" type="button" aria-label="Luister">🔊</button>
+      </div>
+      <p id="feedback" class="feedback"></p>
+      <div id="answer-area">
+        <div id="answer-fields" class="answer-fields"></div>
+        <button id="submit-button" class="big-button" type="button">Controleer</button>
+        <div class="session-extra">
+          <button id="no-sound-button" class="small-button" type="button">Ik hoor niets</button>
+          <button id="skip-button" class="small-button" type="button">Volgende</button>
+          <button id="stop-button" class="small-button" type="button">Stop</button>
+        </div>
+      </div>
+      <button id="next-button" class="big-button hidden" type="button">Volgende</button>
+    </section>
+
+    <section id="screen-pause" class="screen hidden">
+      <h1>Even pauze</h1>
+      <button id="resume-button" class="big-button" type="button">Verder</button>
+    </section>
+
+    <section id="screen-done" class="screen hidden">
+      <h1>Klaar!</h1>
+      <p>Bedankt voor het proberen.</p>
+      <button id="done-again" class="big-button" type="button">Nog een keer</button>
+      <button id="done-questions" class="big-button secondary" type="button">Vragen voor een volwassene</button>
+    </section>
+
+    <section id="screen-questions" class="screen hidden">
+      <h1>Vragen na de hele opdracht</h1>
+      <h2>Geluid</h2>
+      <div id="stop-questions"></div>
+      <div id="fit-questions"></div>
+      <button class="big-button to-menu" type="button">Klaar</button>
+    </section>
+
+    <section id="screen-result" class="screen hidden">
+      <h1>Uitslag van deze iPad</h1>
+      <div id="result-list"></div>
+      <p class="muted">Maak een foto. Een manier is pas goed als hij op beide iPads goed is. Voor luisteren telt de uitslag van iemand die de woorden nog niet kende het zwaarst.</p>
+      <button class="big-button to-menu" type="button">Terug</button>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/answer-input.js"></script>
+  <script src="js/screen-fit.js"></script>
+  <script src="js/letter-input.js"></script>
+  <script src="woorden.js"></script>
+  <script src="oordeel.js"></script>
+  <script src="proef.js"></script>
+  <script src="controle.js"></script>
+</body>
+</html>

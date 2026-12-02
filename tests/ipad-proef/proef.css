@@ -1,0 +1,32 @@
+/* Only for the iPad test. The exercise itself uses the app's style.css. */
+/* It would take room away from what is being measured; the menu and the server still say it. */
+body.in-session #not-approved { display: none; }
+body:not(.in-session) { justify-content: flex-start; }
+body:not(.in-session) .card { max-width: 760px; }
+h2 { font-size: 1.15rem; margin: 20px 0 4px; }
+.prompt { margin-top: 0; }
+.proef-choices { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.proef-choices select { font-size: 1.1rem; padding: 8px; margin-top: 4px; width: 100%; }
+.proef-progress { font-weight: 700; color: var(--primary-dark); }
+.big-button:disabled { opacity: 0.4; cursor: default; }
+.big-button.secondary { background: #fff; color: var(--primary-dark); border: 2px solid var(--primary); }
+.way-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.small-button, .choice {
+  min-height: 44px; min-width: 64px; padding: 4px 14px; font-size: 1rem; font-family: inherit; cursor: pointer;
+  border: 2px solid var(--primary); border-radius: 12px; background: #fff; color: var(--primary-dark);
+}
+.choice.on { background: var(--primary); color: #fff; }
+.question { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.question-text { flex: 1; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.write-task { font-size: 1.2rem; }
+.write-task strong { font-size: 1.6rem; white-space: pre; }
+.write-input { margin: 8px 0; }
+.write-changes { color: var(--solution-text); font-weight: 600; }
+.session-extra { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.result-line { text-align: left; padding: 3px 0; }
+.result-line.goed::before { content: '✓ '; color: var(--correct-text); font-weight: 700; }
+.result-line.fout::before { content: '✗ '; color: var(--solution-text); font-weight: 700; }
+.result-line.open::before { content: '○ '; color: #789; font-weight: 700; }
+.result-line.info { color: #567; font-size: 0.85rem; padding-left: 20px; }
+.check-result { white-space: pre-line; text-align: left; }

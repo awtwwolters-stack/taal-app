@@ -176,6 +176,79 @@ function answerProblems() {
   return problems;
 }
 
+// Reading aloud (js/speech.js), with a made-up voice: nothing is really said.
+function speechProblems() {
+  if (typeof SpeechSynthesisUtterance === 'undefined') return []; // no reading aloud here (see the device report)
+  const problems = [];
+  const fail = (text) => problems.push(`Voorlezen: ${text}`);
+  const said = [];
+  let cancelled = 0;
+  const real = speechEngine;
+  const fake = (voices) => ({ getVoices: () => voices, speak: (utterance) => said.push(utterance), cancel: () => { cancelled += 1; } });
+  try {
+    speechEngine = fake([]);
+    if (dutchVoice() || !canSpeakDutch()) fail('een lege stemmenlijst geldt als Nederlandse stem, of de 🔊-knop verdwijnt');
+    speechEngine = fake([{ lang: 'en-US' }]);
+    if (dutchVoice() || canSpeakDutch()) fail('een Engelse stem geldt als Nederlands');
+    speechEngine = fake([{ lang: 'nl-BE' }, { lang: 'nl_NL' }]);
+    if (dutchVoice().lang !== 'nl_NL') fail('een Vlaamse stem gaat voor een Nederlandse');
+    speechEngine = fake([{ lang: 'nl-BE' }]);
+    if (!dutchVoice()) fail('een Vlaamse stem wordt niet gebruikt als het de enige is');
+    speechEngine = fake([{ lang: 'nl-NL', voiceURI: 'com.apple.voice.compact.nl-NL.Xander' }, { lang: 'nl-BE', voiceURI: 'com.apple.voice.enhanced.nl-BE.Ellen' },
+      { lang: 'nl-NL', voiceURI: 'com.apple.voice.enhanced.nl-NL.Xander' }]);
+    if (!dutchVoice().voiceURI.includes('enhanced.nl-NL')) fail('de verbeterde Nederlandse stem wordt niet gekozen');
+    speechEngine = fake([{ lang: 'nl-NL', voiceURI: 'com.apple.ttsbundle.Xander-compact' }, { lang: 'nl-NL', voiceURI: 'com.apple.ttsbundle.Claire-premium' }]);
+    if (!dutchVoice().voiceURI.includes('premium')) fail('een verbeterde stem van iOS 15 wordt niet herkend');
+    speechEngine = fake([{ lang: 'nl-NL', voiceURI: 'Xander' }, { lang: 'nl-NL', voiceURI: 'com.apple.voice.enhanced.nl-NL.Xander' }]);
+    if (!dutchVoice().voiceURI.includes('enhanced')) fail('een stem van onbekende kwaliteit gaat voor de verbeterde');
+    speechEngine = fake([{ lang: 'nl-NL', voiceURI: 'com.apple.voice.compact.nl-NL.Xander' }, { lang: 'nl-NL', voiceURI: 'Xander' }]);
+    if (dutchVoice().voiceURI !== 'Xander') fail('de eenvoudige stem gaat voor een andere');
+    if (!(SLOW_SPEECH_RATE < SPEECH_RATE)) fail('langzaam luisteren is niet langzamer');
+    let settled = 0;
+    whenVoicesKnown(() => { settled += 1; }, 0);
+    if (settled !== 1) fail('het zoeken naar een stem stopt niet');
+    speechEngine = fake([{ lang: 'nl-NL' }]);
+    whenVoicesKnown(() => { settled += 1; });
+    if (settled !== 2) fail('een Nederlandse stem wordt niet meteen gemeld');
+    speechEngine = fake([]); // the made-up voices above can't be given to a real utterance
+    let done = 0;
+    const troubles = [];
+    speakParts(['een', 'twee', 'drie'], { rate: 0.7, onDone: () => { done += 1; }, onProblem: (why) => troubles.push(why) });
+    if (said.map((u) => u.text).join() !== 'een,twee,drie') fail('de delen staan niet meteen op volgorde klaar');
+    if (!said.every((u) => u.lang === 'nl-NL' && Math.abs(u.rate - 0.7) < 0.01)) fail('de taal of snelheid klopt niet');
+    const before = cancelled;
+    stopSpeaking();
+    said[0].onerror({ error: 'canceled' });
+    said[2].onend();
+    if (cancelled !== before + 1 || done || troubles.length) fail('stoppen telt als fout of als klaar');
+    speakParts(['vier'], { onDone: () => { done += 1; }, onProblem: (why) => troubles.push(why) });
+    said[3].onerror({ error: 'audio-busy' });
+    said[3].onerror({ error: 'audio-busy' });
+    if (troubles.join() !== 'fout: audio-busy') fail('een fout wordt niet gemeld');
+    speakParts(['vijf'], { onDone: () => { done += 1; } });
+    said[4].onend();
+    if (done !== 1) fail('"klaar" wordt niet precies één keer gemeld');
+    speechEngine = null;
+    speakParts(['zes'], { onProblem: (why) => troubles.push(why) });
+    if (troubles.length !== 2) fail('geen voorlezen op dit apparaat wordt niet gemeld');
+  } finally {
+    stopSpeaking();
+    speechEngine = real;
+  }
+  return problems;
+}
+
+// What asks the iPad not to help with the spelling (js/answer-input.js). Whether the iPad listens
+// can only be seen on a real one.
+function answerInputProblems() {
+  const input = createAnswerInput();
+  const wanted = { autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', writingsuggestions: 'false' };
+  const problems = Object.entries(wanted).filter(([name, value]) => input.getAttribute(name) !== value)
+    .map(([name]) => `Antwoordvak: "${name}" staat niet goed`);
+  if (input.type !== 'text' || input.inputMode === 'numeric') problems.push('Antwoordvak: het is geen gewoon tekstvak');
+  return problems;
+}
+
 // Returns what is wrong with one exercise, or null.
 function exerciseProblem(exercise, skill) {
   if (exercise.skillId !== skill.id) return `hoort bij "${exercise.skillId}"`;
@@ -197,9 +270,8 @@ function exerciseProblem(exercise, skill) {
 
 function deviceReport() {
   const report = [];
-  const speech = 'speechSynthesis' in window;
-  const dutch = speech && window.speechSynthesis.getVoices().some((v) => v.lang.replace('_', '-').toLowerCase().startsWith('nl'));
-  report.push(speech ? `voorlezen: ja${dutch ? ', Nederlandse stem gevonden' : ' (Nederlandse stem nog niet zichtbaar)'}` : 'voorlezen: niet beschikbaar op dit apparaat');
+  const dutch = dutchVoice();
+  report.push(speechEngine ? `voorlezen: ja${dutch ? ', Nederlandse stem gevonden' : ' (Nederlandse stem nog niet zichtbaar)'}` : 'voorlezen: niet beschikbaar op dit apparaat');
   report.push(window.visualViewport ? 'passend maken boven het toetsenbord: ja' : 'passend maken boven het toetsenbord: niet beschikbaar');
   let storage = false;
   try { storageWrite(STORAGE_NAMES.selftest, '1'); storageRemove(STORAGE_NAMES.selftest); storage = true; } catch (e) { storage = false; }
@@ -211,7 +283,7 @@ function deviceReport() {
 // Returns { skills, levels, exercises, problems: ['...'], device: [...] }.
 function runSelfTest() {
   const problems = storageNameProblems().concat(backupProblems(), cloudConfigProblems(), migrationProblems(),
-    syncProblems(), levelRuleProblems(), answerProblems());
+    syncProblems(), levelRuleProblems(), answerProblems(), speechProblems(), answerInputProblems());
   let levels = 0;
   let exercises = 0;
   const skills = CURRICULUM.skills.filter((s) => s.implemented);

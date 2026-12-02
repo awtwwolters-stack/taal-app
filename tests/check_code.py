@@ -3,10 +3,13 @@
 The lock in js/storage.js only guards what goes through it, so this looks for code that goes round
 it, and for leftovers of the Reken App. It first proves on bad examples that it notices them.
 """
+import io
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+import ipad_proef_server as proef
 
 ROOT = Path(__file__).resolve().parent.parent
 REKEN = ROOT.parent / 'Reken App'
@@ -24,6 +27,10 @@ LEFTOVER = re.compile(
 REKEN_NAME = re.compile(r'reken-app', re.I)
 # Where the Reken App's technical name is needed, to refuse it.
 REKEN_NAME_ALLOWED = {'js/utils.js', 'js/selftest.js'}
+
+
+# The iPad test stores and sends nothing.
+SENDS = re.compile(r'\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection)\b|<form\b|https?://')
 
 
 def without_comments(text):
@@ -45,6 +52,87 @@ def leftover_problems(name, text):
     if name not in REKEN_NAME_ALLOWED and REKEN_NAME.search(without_comments(text)):
         problems.append(f'{name}: bevat "reken-app"')
     return problems
+
+
+def sends_problems(name, text):
+    return [f'{name}: kan iets versturen: {m.group()}' for m in SENDS.finditer(text)]
+
+
+def proef_problems():
+    """The iPad test: stores and sends nothing, and serves exactly what its page needs."""
+    problems = []
+    served = {file for file, _ in proef.FILES.values()}
+    for file in sorted(proef.PROEF.iterdir()):
+        if file.suffix not in ('.html', '.js', '.css'):
+            continue
+        name, text = file.relative_to(ROOT).as_posix(), file.read_text(encoding='utf-8')
+        problems += storage_problems(name, text) + sends_problems(name, text)
+        if file not in served:
+            problems.append(f'{name}: wordt niet door de proefserver gegeven')
+    page = (proef.PROEF / 'index.html').read_text(encoding='utf-8')
+    needed = {'/'} | {'/' + source for source in re.findall(r'(?:src|href)="([^"]+)"', page)}
+    if needed != set(proef.FILES):
+        problems.append(f'proefserver: niet gelijk aan wat de pagina nodig heeft: {sorted(needed ^ set(proef.FILES))}')
+    problems += [f'proefserver: {file} bestaat niet' for file in served if not file.is_file()]
+    return problems
+
+
+class FakeConnection:
+    """Hands one request to the server's code and keeps the answer, without any network."""
+
+    def __init__(self, request):
+        self.request, self.answer = request, b''
+
+    def makefile(self, *_):
+        return io.BytesIO(self.request)
+
+    def sendall(self, data):
+        self.answer += bytes(data)
+
+    def settimeout(self, _):
+        pass
+
+
+def ask_proef(path, method='GET', host='localhost:8767'):
+    """The status and the whole answer of the iPad test's server."""
+    class Handler(proef.Handler):
+        hosts = {'localhost:8767'}
+    connection = FakeConnection(f'{method} {path} HTTP/1.1\r\nHost: {host}\r\n\r\n'.encode())
+    Handler(connection, ('127.0.0.1', 1), None)
+    return int(connection.answer.split()[1]), connection.answer
+
+
+def proef_request_problems():
+    problems = []
+    for path, (file, _) in proef.FILES.items():
+        status, answer = ask_proef(path)
+        if status != 200 or not answer.endswith(file.read_bytes()) or b"default-src 'none'" not in answer:
+            problems.append(f'proefserver: {path} komt niet goed aan ({status})')
+    closed = ['/js/storage.js', '/js/app.js', '/js/cloud-config.js', '/BACKLOG.md', '/js/', '/.git/config', '/index.html',
+              '/js/../BACKLOG.md', '/js/%2e%2e/BACKLOG.md', '/js/..%2fBACKLOG.md', '/JS/speech.js', '//BACKLOG.md',
+              '/js/speech.js/', '/../../Reken%20App/js/cloud-config.js', 'http://localhost:8767/BACKLOG.md']
+    problems += [f'proefserver: geeft {path}' for path in closed if ask_proef(path)[0] != 404]
+    problems += [f'proefserver: accepteert {method}' for method in ('POST', 'PUT', 'DELETE') if ask_proef('/', method)[0] != 501]
+    if ask_proef('/', host='evil.example')[0] != 403:
+        problems.append('proefserver: antwoordt op een vreemd adres')
+    return problems
+
+
+def proef_server_problems():
+    """The wifi rules of the iPad test's server, on made-up input: nothing is started."""
+    ports = 'Hardware Port: Ethernet\nDevice: en5\n\nHardware Port: Wi-Fi\nDevice: en0\nEthernet Address: x\n'
+    checks = {
+        'kiest niet de wifi-kaart': proef.wifi_device(ports) == 'en0',
+        'ziet wifi die er niet is': proef.wifi_device('Hardware Port: Ethernet\nDevice: en5\n') is None,
+        'weigert een thuisadres': all(map(proef.is_home_address, ('192.168.1.20', '10.0.0.5', '172.20.3.4'))),
+        'accepteert een adres dat geen thuisadres is': not any(map(proef.is_home_address, (
+            '', '0.0.0.0', '127.0.0.1', '8.8.8.8', '169.254.1.1', '100.64.0.1', '172.32.0.1', 'fe80::1', 'x'))),
+        'ziet goedgekeurde woorden niet': proef.words_approved('const WORDS_APPROVED = true;'),
+        'laat niet-goedgekeurde woorden toe': not any(map(proef.words_approved, (
+            'const WORDS_APPROVED = false;', '', '// const WORDS_APPROVED = true;',
+            'const WORDS_APPROVED = true;\nconst WORDS_APPROVED = false;'))),
+    }
+    return [f'proefserver: {name}' for name, ok in checks.items() if not ok]
 
 
 def check():
@@ -79,7 +167,7 @@ def check():
     for icon in ('icons/apple-touch-icon.png', 'icons/favicon.png'):
         if (REKEN / icon).is_file() and (REKEN / icon).read_bytes() == (ROOT / icon).read_bytes():
             problems.append(f'{icon}: is hetzelfde icoon als dat van de Reken App')
-    return len(files), problems
+    return len(set(files) | {file for file, _ in proef.FILES.values()}), problems + proef_problems() + proef_server_problems() + proef_request_problems()
 
 
 def check_the_checker():
@@ -90,6 +178,7 @@ def check_the_checker():
     missed += [line for line in ('localStorage.clear();', "localStorage.setItem('reken-app-state-v2', value);")
                if not storage_problems('js/storage.js', line)]
     missed += [line for line in ("'3 sommen'", 'repairProfile(x)', "const KEY = 'reken-app-x'") if not leftover_problems('js/app.js', line)]
+    missed += [line for line in ('fetch("/x")', 'navigator.sendBeacon(x)', '<form action="x">') if not sends_problems('x', line)]
     false_alarms = [line for line in ('// localStorage.clear() is never used', 'storageRead(KEY)') if storage_problems('js/app.js', line)]
     return [f'de controle mist: {line}' for line in missed] + [f'vals alarm: {line}' for line in false_alarms]
 

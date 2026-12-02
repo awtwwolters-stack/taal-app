@@ -30,6 +30,8 @@ Beide apps komen op hetzelfde webadres (`…github.io`). Voor de browser is dat 
 - Gewone HTML, CSS en JavaScript, zonder bouwstap. De scripts zijn globaal, dus hun volgorde in `index.html` en `parent.html` telt. `js/cloud.js` is de enige module.
 - **Leerstof is data:** `curriculum/` (nu nog leeg). Opdrachten komen in `js/exercises/`, hints in `js/hints.js` en de niveauregels staan in `js/mastery.js`. Een hoofdgroep (`category`) is geen spellingcategorie: één spellingcategorie is één vaardigheid.
 - **Antwoorden zijn tekst.** `answerMatches()` in `js/utils.js` haalt geen accenten, trema's, koppeltekens of apostrofs weg. Hoofdletters tellen alleen bij `caseSensitive`.
+- **Geluid, invoer en schermmaat** staan in `js/speech.js`, `js/answer-input.js` en `js/screen-fit.js`. De app en de iPad-proef gebruiken dezelfde bestanden; maak er geen kopie van. `js/letter-input.js` (eigen toetsenbord en lettertegels) gebruikt voorlopig alleen de proef, tot de keuze na stap 3.
+- **Stem:** `dutchVoice()` kiest eerst `nl-NL` (de verbeterde versie vóór de eenvoudige) en daarna pas Vlaams. De snelheden staan in `js/speech.js`; de ouder vond 0,9 te snel. `canSpeakDutch()` is te soepel voor een dictee. De app kan niet weten of het volume aan staat, dus elke opdracht met geluid heeft een uitweg zoals "Ik hoor niets" nodig. Zet alle delen in één keer klaar, direct na de tik.
 - **Traag** bestaat alleen als een opdracht zelf `slowAfterMs` meegeeft. Zonder die grens is een antwoord nooit traag.
 - **Niveaus worden als nummer bewaard.** Een niveau ertussen zetten verschuift kinderen ongemerkt. Doe dat alleen met een omzetting in `MIGRATIONS`, of als nog geen kind erboven zit.
 - **Samenvoegen van iPads** (`mergeProfile()`) komt uit de Reken App en voorkomt dat iPads elkaars voortgang overschrijven. Bouw het niet opnieuw. Een nieuw veld dat op twee iPads kan veranderen, zoals woorden om te herhalen, heeft een **eigen samenvoegregel en tests** nodig.
@@ -51,9 +53,13 @@ Beide apps komen op hetzelfde webadres (`…github.io`). Voor de browser is dat 
    - De testserver leest de Reken App alleen. Firebase is nagemaakt en internetverkeer vanaf de testpagina's is geblokkeerd, zodat de echte gezinsdata buiten bereik blijven. **Log bij een test nooit in met het echte account.**
    - De test bevat expres foute varianten. Die moeten een fout opleveren; anders bewijst de test niets.
 
+4. **iPad-proef (stap 3)** in `tests/ipad-proef/`: start `ipad-proef` via het previewhulpmiddel (alleen op de Mac, poort 8767) en tik op "Controleer deze proef op dit apparaat". De proef bewaart en verstuurt niets.
+   - Start `ipad-proef-wifi` alleen als de ouder wil testen en bevestigt dat de Mac op de **eigen wifi van het gezin** zit. Stop hem direct daarna. Zet `WORDS_APPROVED` alleen op `true` als de ouder alle woorden en zinnen heeft goedgekeurd; verander je er daarna één, zet het dan terug op `false`.
+   - Een nieuw bestand van de proef moet ook in `FILES` in `tests/ipad_proef_server.py` staan. Geef nooit een hele map vrij.
+
 ## Voor elke nieuwe versie
 1. Verhoog de versie tegelijk in `js/utils.js`, `index.html` en `parent.html` (elke `?v=` en `data-version`).
-2. Draai alle drie de tests hierboven.
+2. Draai de eerste drie tests hierboven. Draai de proefcontrole ook als je geluid, invoer, schermmaat of de proef verandert.
 3. Test de moeilijkste schermen staand en liggend, met de iPad-instelling hierboven.
 4. Voer `/code-review` uit, los belangrijke problemen op en meld wat je niet oplost.
 5. **Commit en push alleen als de ouder daarom vraagt.** Controleer na een push of de nieuwe versie online staat.

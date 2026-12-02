@@ -1,6 +1,6 @@
 # Taal-app: backlog
 
-_Laatst bijgewerkt: 2026-12-01 · versie 2026-12-01.1 · nog niet online_
+_Laatst bijgewerkt: 2026-12-01 · versie 2026-12-01.2 · nog niet online_
 
 Dit bestand is leidend. `TAAL-APP-OPZET.md` is het startdocument met meer achtergrond; hieronder staat steeds het hoofdstuk erbij. T-nummers zijn besluiten voor deze app. D-nummers horen bij de Reken App.
 
@@ -10,24 +10,58 @@ Dit bestand is leidend. `TAAL-APP-OPZET.md` is het startdocument met meer achter
 
 ---
 
-## Nu (2026-12-01)
+## Nu (2026-12-02)
 
-**Stap 1 en 2 zijn lokaal klaar.** De taal-app staat los van de Reken App. Ze staat alleen in een lokale git-repository, niet online, en synchronisatie staat uit. Er zijn **nog geen oefeningen**: wie een naam kiest, ziet "Jouw oefeningen komen er binnenkort aan!". Laat de kinderen de app dus nog niet gebruiken.
+**Stap 1 en 2 zijn klaar. De iPad-proef van stap 3 is gebouwd, maar nog niet op een iPad getest.** De app staat niet online en synchronisatie staat uit. Er zijn **nog geen oefeningen**. Laat de kinderen de app dus nog niet gebruiken.
 
-**Getest** (in een browser op de Mac):
-- De scheidingstest, met beide apps op hetzelfde adres: alle controles slagen. Zie "Scheiding".
-- De zelfcontrole en de codecontrole slagen.
-- Met tijdelijke testopdrachten: lay-out liggend (1024×768) met 330 px zichtbaar, en staand (768×1024) met 600 px zichtbaar. Het eerste antwoordvak was te smal voor woorden en is breder gemaakt.
+**De ouder heeft op 2026-12-02 alle woorden, zinnen, klanken, hints en kindteksten van de proef goedgekeurd** (`tests/ipad-proef/woorden.js`, `WORDS_APPROVED = true`). Verander je er één? Zet `WORDS_APPROVED` dan terug op `false` en vraag opnieuw goedkeuring. De woorden zijn op 2026-12-01 opgezocht op woordenlijst.org; voor de half getypte en expres foute woorden bij "Schrijven" kan dat niet.
 
-**Nog niet getest:**
-- Een echte iPad (stap 3).
-- **Echt Firebase.** In de test is Firebase nagemaakt. Of de opslag die Firebase zelf in de browser aanmaakt echt gescheiden blijft, testen we in stap 8 met het eigen project. De app gebruikt daarvoor alvast een eigen Firebase-naam (`taal-app`).
-
-**Hierna: stap 3, geluid en invoer testen op echte iPads.** Vooraf nodig:
-1. Een manier om de proef op de iPads te openen zonder de app online te zetten. Bespreek dit eerst met de ouder. Een lokale server via de wifi is een mogelijkheid, maar dan is hij bereikbaar voor andere apparaten op dat netwerk.
-2. Beide iPads: de oude (iOS 15) en een nieuwere, staand en liggend.
+**Nu te doen:**
+1. Controleer of de Mac op de **eigen wifi van het gezin** zit. Start dan `ipad-proef-wifi` via het previewhulpmiddel. Het adres voor de iPad staat in de serveruitvoer. Krijg je geen verbinding? Kijk dan naar de toestemming op de Mac en of de iPad op een gastnetwerk zit. Controleer als eerste of voorlezen zonder https werkt.
+2. Laat de ouder en iemand die de woorden nog niet kent beide iPads testen, staand en liggend. Laat die tweede luisteraar met "Nieuwe luisteraar" beginnen: zo ziet die de antwoorden niet. Maak na elk onderdeel een foto, want de proef bewaart niets.
+3. **Stop de server direct na het testen** (hij stopt ook vanzelf na 2 uur).
+4. Zet de uitslag hieronder, zonder namen. Kies daarna samen hoe kinderen luisteren en schrijven, bouw dat in de app en test het nog één keer op beide iPads.
 
 **De ouder kan nu al bij school navragen:** de punten onder "Nodig van school". Zonder die informatie kan stap 4 niet beginnen.
+
+### Stap 3: wanneer is het goed?
+Goedgekeurd als plan op 2026-12-01. De regels staan in `tests/ipad-proef/oordeel.js`. Een manier is pas goed als hij op **beide** iPads goed is. Iets wat één keer misgaat, blijft fout.
+
+| Vraag | Goed als | Anders |
+|---|---|---|
+| Stem | Elk woord goed is opgeschreven na hooguit 2 keer luisteren, ook door een tweede luisteraar. Een uitslag van iemand die de woorden nog niet kende, telt het zwaarst | Eerst een andere zin of snelheid; daarna opnames bespreken, of opdrachten zonder dictee |
+| Losse klanken | Elke klank klinkt zoals op school | Voor groep 3 opnames bespreken |
+| Invoer | De iPad nooit iets voorstelt, verbetert of invult, ook niet via de Pencil, dicteren of een los toetsenbord | Die manier gebruiken we niet |
+| Scherm | De hele opdracht past zonder scrollen, tekst in invoervelden minstens 16 px is en knoppen minstens 44 px en goed te raken zijn. Bij het iPad-toetsenbord blijft ook de focus in het vak | Eerst de indeling aanpassen |
+| Geluid | Het stopt bij pauze, de volgende opdracht, een ander scherm en een andere app. "Ik hoor niets" verraadt het woord niet en telt niet als fout | Eerst oplossen |
+
+| Uitslag (eerste ronde, 2026-12-02, luisteraar kende de woorden al) | Oude iPad (iOS 15) | Nieuwere iPad (iOS 27) |
+|---|---|---|
+| Nederlandse stem | ✓ Xander (nl-NL) | ✓ Xander (nl-NL) |
+| Luisteren | open: niet ingevuld; uitspraak mag duidelijker, snelheid te hoog | open: niet ingevuld; snelheid te hoog |
+| Losse klanken | ✗ m, aa, eu, ng | ✗ eu, ng |
+| iPad-toetsenbord | ✗ stelt woorden voor; dicteren werkt | ✗ dicteren werkt |
+| Eigen toetsenbord | open: vragen over hulp van de iPad nog niet af; past staand en liggend | open: idem; past staand en liggend |
+| Lettertegels | open: idem; past staand en liggend | open: idem; past staand en liggend |
+| Geluid stopt en "Ik hoor niets" | ✓ | ✓ |
+
+**Besloten na ronde 1:**
+- **Het iPad-toetsenbord valt af.** Dat staat al vast, want één fout is genoeg.
+- **Losse klanken kunnen niet met de iPad-stem.** Op beide iPads klonken ze niet zoals op school. Bespreek voor groep 3 dus opnames, of opdrachten zonder losse klanken. Hele woorden en zinnen met Xander blijven mogelijk.
+- **Voorlezen gaat langzamer** (de ouder, 2026-12-02): gewoon is nu 0,7 (was 0,9) en 🐢 is nu 0,55 (was 0,7). Dit is één snelheid voor alle iPads, omdat kinderen van iPad wisselen. `dutchVoice()` kiest nu eerst de **verbeterde** versie van een Nederlandse stem en daarna pas de eenvoudige. De proef toont welke versie de iPad gebruikt.
+
+**Nog te doen in ronde 2:**
+- Laat iemand luisteren die de woorden niet kent, en vul daarna bij elk woord "Goed" of "Fout" in.
+- Maak de vragen over hulp van de iPad af voor het eigen toetsenbord en de tegels.
+- Kijk op de oude iPad of de uitspraak beter is met de verbeterde Xander (Instellingen → Toegankelijkheid → Gesproken materiaal → Stemmen → Nederlands).
+
+**Getest in de browser op de Mac:**
+- De hele proef, met een nagemaakte stem zodat er geen geluid klonk. Bij alle drie de manieren paste de opdracht met een lange zin en een hint van twee regels, liggend (1024×768) en staand (768×1024). Voor het iPad-toetsenbord is de zichtbare hoogte nagebootst: 330 px liggend en 600 px staand.
+- De zelfcontrole van de proef, de zelfcontrole van de app, de codecontrole (ook met nagemaakte verzoeken aan de proefserver) en de scheidingstest slagen. De 8 punten uit de code-review zijn opgelost.
+
+**Nog niet getest:** of de iPads een verbeterde stem laten gebruiken door de browser, ronde 2 van de proef, en echt Firebase (stap 8).
+
+**Geleerd:** "de eerste stem die met `nl` begint" kan een Vlaamse stem zijn. Op de Mac was dat Ellen (nl-BE) in plaats van Xander (nl-NL). De taal-app kiest nu eerst `nl-NL`. De Reken App heeft de oude regel nog. Meld dat aan de ouder, maar wijzig daar vanuit dit project niets.
 
 ## Doel en principes
 
@@ -104,7 +138,7 @@ Elke stap moet kloppen voordat de volgende begint.
 
 1. ✅ **Project maken:** map, lokale git-repository zonder GitHub-koppeling, `CLAUDE.md` en `BACKLOG.md`.
 2. ✅ **Apps scheiden:** hoofdstuk 5 afgerond en getest. Synchronisatie staat uit.
-3. **Geluid en invoer testen** op de oude en een nieuwere iPad, staand en liggend (hoofdstuk 8). De woorden in deze proef tellen niet mee voor het niveau.
+3. ⏳ **Geluid en invoer testen** (proef gebouwd, iPads nog testen) op de oude en een nieuwere iPad, staand en liggend (hoofdstuk 8). De woorden in deze proef tellen niet mee voor het niveau.
 4. **Stof bevestigen:** informatie van school verzamelen. De ouder kijkt categorieën, geheugensteunen en de eerste woordenlijsten na.
 5. **Eén vaardigheid helemaal af:** één categorie voor groep 5 of 6, van voorbeeld en hulp tot niveau, herhaling, resultaten, pauze en opslag.
    - De lijst met woorden om te herhalen (per woord-id, hooguit 20 per kind) heeft een **eigen samenvoegregel en tests** nodig.
@@ -153,11 +187,19 @@ Uit de schoolgids 2026–2027, door het startdocument bekeken op 2026-12-01. De 
 
 **Bevestigd met lesmateriaal of de leerkracht:** nog niets.
 
+**Gezien in het ouderportaal van school (2026-12-02, alleen gelezen; cijfers en namen staan hier bewust niet):**
+- Groep 5 en 6 maken echt **Taaljacht**, met na elk blok van ongeveer 4 weken een toets. Rond december zitten ze ongeveer in blok 4.
+- **Groep 5:** "Blokdictee spelling". Het portaal toont alleen een cijfer voor spelling.
+- **Groep 6:** "Blokdictee en bloktoets", met een apart cijfer voor **Spelling** en voor **Grammatica**. Grammatica is dus een eigen, getoetst onderdeel en een logische kandidaat voor "taal" in groep 6.
+- Het portaal toont **geen cijfers per spellingcategorie**. Welke categorieën lastig zijn, blijkt alleen uit het nagekeken dictee zelf.
+- Bij groep 6 stond nog een toets met de onderdelen "Kaarten", "Tabellen, grafieken en schema's" en "Internet" (informatie verwerken). Welke methode dat is, is nog niet bekend.
+- Rekenen (WIG) en geschiedenis (Brandaan) horen niet bij deze app.
+
 **Nog niet bekend:** de volledige letterlijn van Atlantis Start, de Taaljacht-categorieën en regels voor groep 5 en 6, en wat elk kind nu leert. Raad dit niet. Neem geen woordreeksen, zinnen of opdrachten over uit schoolboeken of betaalde apps.
 
 ### Nodig van school
 1. **Groep 3:** een foto van de letterlijn of een overzicht van de aangeboden letters. Wanneer zegt de leerkracht de letternaam en wanneer de klank?
-2. **Groep 5 en 6:** een foto van de categoriekaart of -poster, het huidige blok en een recent dictee of huiswerkblad. Welke regels of geheugensteunen moeten de kinderen gebruiken?
+2. **Groep 5 en 6:** een foto van de categoriekaart of -poster, het huidige blok en een **nagekeken blokdictee** (dat laat zien welke categorieën misgaan). Voor groep 6 ook de nagekeken grammaticatoets: welke woordsoorten en zinsdelen komen erin? Welke regels of geheugensteunen moeten de kinderen gebruiken?
 3. **Als het bekend is:** welke spellingmethode groep 5 en 6 vorig jaar gebruikten en wat nog lastig is.
 
 Dek namen, gezichten, cijfers en andere persoonlijke gegevens af. Foto's zijn alleen om te lezen en **komen niet in de repository**. Zet hier zonder namen welke stof en begrippen zijn bevestigd.
@@ -166,10 +208,10 @@ Dek namen, gezichten, cijfers en andere persoonlijke gegevens af. Foto's zijn al
 
 | Vraag | Wanneer nodig? | Advies |
 |---|---|---|
-| Hoe openen we de proef op de iPads, zonder iets online te zetten? | Voor stap 3 | Eerst samen bespreken |
+| Welke toets in groep 6 heeft de onderdelen "Kaarten", "Tabellen, grafieken en schema's" en "Internet"? | Voor begrijpend lezen | Vraag de naam van de methode; gok niet |
 | Welke letters kent groep 3, en wanneer gebruikt de leerkracht de letternaam of de klank? | Voor de inhoud van groep 3 | Vraag dit aan school; gok niet |
 | Welke categorieën en geheugensteunen horen bij groep 5 en 6? | Voor de eerste vaardigheid | Gebruik de kaart of poster van school |
-| iPad-stem of opnames, en tegels of toetsenbord? | Na de iPad-proef | Kies na de test; groep 3 gebruikt in elk geval tegels |
+| Opnames voor losse klanken, en eigen toetsenbord of tegels? | Na ronde 2 van de iPad-proef | Het iPad-toetsenbord en losse klanken met de iPad-stem vallen af (ronde 1). Groep 3 gebruikt in elk geval tegels |
 | Nooit fout gespelde hele woorden tonen, ook niet op antwoordkaarten? | Voor stap 5 | Waarschijnlijk wel. Zoek eerst onderzoek; het is nog geen vaste regel |
 | Hoe heet de app, en wat worden de kleur en het icoon? | Voor de eerste online versie | Laat de kinderen kiezen; het icoon moet duidelijk anders zijn dan dat van de Reken App |
 | Wat wordt het thema van de wereld, en mogen de grootouders erin? | Voor stap 7 | Leg 2–3 thema's voor en vraag apart toestemming voor de namen |

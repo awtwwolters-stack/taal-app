@@ -1,5 +1,6 @@
 // Screen flow and session orchestration, taken over from the Reken App (its D-numbers below) without
-// anything about maths. Reads CURRICULUM (curriculum/), uses mastery.js for selection/tracking and
+// anything about maths. Sound, the answer box and fitting the screen are in js/speech.js,
+// js/answer-input.js and js/screen-fit.js. Reads CURRICULUM (curriculum/), uses mastery.js for selection/tracking and
 // js/exercises/ + hints.js for content. Keep language parts in their own files: this one is large.
 
 const MAX_HINT_LEVEL = 3;
@@ -23,13 +24,6 @@ const EMPTY_MESSAGE = 'Vul eerst je antwoord in.';
 const REPEATED_MESSAGE = 'Dat antwoord had je net ook. Kijk nog eens:';
 // Prompts longer than this are sentences and get a smaller font.
 const LONG_PROMPT_CHARS = 30;
-// Visible height (above the keyboard) up to which a wide screen gets the two-column layout.
-const WIDE_SHORT_MAX_HEIGHT = 560;
-// The iPad moves the page a moment after the keyboard slides in: check the fit again then.
-const REFIT_DELAYS_MS = [350, 800];
-// Text shrinks in these steps, down to this share of its normal size, until the card fits.
-const FIT_STEP = 0.05;
-const MIN_FIT = 0.6;
 
 let appState = null;
 let curriculumById = {};
@@ -39,10 +33,6 @@ let currentExercise = null;
 let activeProfileId = null;
 
 const SCREENS = ['profiles', 'start', 'soon', 'setup', 'session', 'pause', 'summary'];
-
-function el(id) {
-  return document.getElementById(id);
-}
 
 function showScreen(name) {
   SCREENS.forEach((screen) => {
@@ -86,12 +76,11 @@ function init() {
   // iOS 15 has speechSynthesis but not its addEventListener (this stopped the whole start-up on an
   // older iPad); there the voices are simply read when an exercise is shown.
   optionalFeature(() => {
-    if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
-      window.speechSynthesis.addEventListener('voiceschanged', updateSpeakButton);
+    if (speechEngine && typeof speechEngine.addEventListener === 'function') {
+      speechEngine.addEventListener('voiceschanged', updateSpeakButton);
     }
   });
-  ['submit-button', 'next-button', 'speak-button']
-    .forEach((id) => el(id).addEventListener('mousedown', (e) => e.preventDefault()));
+  ['submit-button', 'next-button', 'speak-button'].forEach((id) => keepFocusOnTap(el(id)));
   optionalFeature(() => {
     if (!window.visualViewport) return;
     // When the keyboard opens or the iPad turns: question back at the top, and resized to fit.
@@ -116,18 +105,6 @@ function init() {
   el('sync-signout-button').addEventListener('click', () => window.Cloud.signOut());
   showProfiles();
   optionalFeature(startCloudSync);
-}
-
-// The exercise back at the top and sized to what is visible - now, and again once the keyboard has
-// finished sliding in (the iPad scrolls the page to the answer box a moment later).
-function keepExerciseInView() {
-  const refit = () => {
-    if (el('screen-session').classList.contains('hidden')) return;
-    window.scrollTo(0, 0);
-    fitSessionToScreen();
-  };
-  refit();
-  REFIT_DELAYS_MS.forEach((ms) => setTimeout(refit, ms));
 }
 
 // Extras (read-aloud, keyboard fitting, cloud sync) differ per browser and iPad age. If setting
@@ -558,13 +535,7 @@ function buildAnswerInputs() {
   answerInputs = [0, 1].map((i) => {
     const wrapper = Object.assign(document.createElement('label'), { className: 'answer-field' });
     wrapper.appendChild(Object.assign(document.createElement('span'), { className: 'field-label' }));
-    // Asks the iPad not to suggest or correct words. That is no guarantee: step 3 tests it on real
-    // iPads, and otherwise tiles or an own keyboard take this box's place.
-    const input = Object.assign(document.createElement('input'), {
-      type: 'text', autocomplete: 'off', spellcheck: false, className: 'answer-input-field'
-    });
-    input.setAttribute('autocorrect', 'off');
-    input.setAttribute('autocapitalize', 'none');
+    const input = createAnswerInput(); // js/answer-input.js
     input.addEventListener('keydown', (e) => onAnswerKeydown(e, input));
     wrapper.appendChild(input);
     container.appendChild(wrapper);
@@ -618,62 +589,16 @@ function renderPrompt(exercise) {
   promptEl.textContent = exercise.prompt;
 }
 
-// Everything in an exercise (question, hint, answer box) should fit above the iPad keyboard
-// without scrolling. Font sizes in the session use --fit; shrink step by step until the card fits.
-function fitSessionToScreen() {
-  if (el('screen-session').classList.contains('hidden')) return;
-  const style = document.body.style;
-  const card = document.querySelector('.card');
-  const view = window.visualViewport;
-  const visibleHeight = view ? view.height : window.innerHeight;
-  const visibleWidth = view ? view.width : window.innerWidth;
-  // Wide but short (an iPad lying down with the keyboard up): question left, answer right. Decided
-  // from what is really visible; the page's own height doesn't change when the keyboard comes up.
-  document.body.classList.toggle('wide-short', visibleWidth > visibleHeight && visibleHeight <= WIDE_SHORT_MAX_HEIGHT);
-  let fit = 1;
-  style.setProperty('--fit', fit);
-  while (card.getBoundingClientRect().bottom > visibleHeight && fit > MIN_FIT + 0.001) {
-    fit = Math.round((fit - FIT_STEP) * 100) / 100;
-    style.setProperty('--fit', fit);
-  }
-}
-
-// 🔊 Read aloud with the device's own Dutch voice, only on a tap. Step 3 tests on real iPads
-// whether that voice is clear enough for a dictation.
-function dutchVoice() {
-  return window.speechSynthesis.getVoices().find((v) => v.lang.replace('_', '-').toLowerCase().startsWith('nl'));
-}
-
-// Some browsers list their voices only later; an empty list is worth a try with lang nl-NL.
-function canSpeakDutch() {
-  if (!('speechSynthesis' in window)) return false;
-  return window.speechSynthesis.getVoices().length === 0 || !!dutchVoice();
-}
-
 function speakExercise() {
-  if (!currentExercise || !('speechSynthesis' in window)) return;
+  if (!currentExercise || !speechEngine) return;
   const parts = [currentExercise.speech || currentExercise.prompt];
   const feedback = el('feedback');
   if (feedback.textContent && !feedback.classList.contains('feedback-correct')) parts.push(feedback.textContent);
   speakText(parts.join(' '));
 }
 
-function speakText(text) {
-  stopSpeaking();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'nl-NL';
-  const voice = dutchVoice();
-  if (voice) utterance.voice = voice;
-  utterance.rate = 0.9;
-  window.speechSynthesis.speak(utterance);
-}
-
 function updateSpeakButton() {
   el('speak-button').classList.toggle('hidden', !(activeProfile() && offersReadAloud(activeProfile()) && canSpeakDutch()));
-}
-
-function stopSpeaking() {
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
 // What the child typed, per answer box, as text.
