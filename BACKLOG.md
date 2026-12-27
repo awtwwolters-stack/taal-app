@@ -12,7 +12,9 @@ Dit bestand is leidend. `TAAL-APP-OPZET.md` is het startdocument met meer achter
 
 ## Nu (2026-12-26)
 
-**Stap 1, 2 en 3 zijn klaar. Stap 5 is gebouwd voor één vaardigheid: woorden met ei of ij** (Taaljacht categorie 9, groep 5 en 6). De app staat niet online en synchronisatie staat uit. Laat de kinderen de app pas gebruiken als de ouder de woorden heeft nagekeken.
+**Stap 1, 2 en 3 zijn klaar. Stap 5 is gebouwd voor één vaardigheid: woorden met ei of ij** (Taaljacht categorie 9, groep 5 en 6). Synchronisatie staat uit. Laat de kinderen de app pas gebruiken als de ouder de woorden heeft nagekeken.
+
+**Online sinds 2026-12-27:** `https://awtwwolters-stack.github.io/taal-app/` (openbare repository, GitHub Pages vanaf `main`). Versie 2026-12-26.1 staat online; de zelfcontrole daar geeft geen problemen. De scheidingstest slaagt ook met de Reken App zoals die online staat (2026-12-23.48): start daarvoor `scheidingstest-online` na een verse kopie van de Reken App in de kladmap (`REKEN_APP_DIR`). Testen op een nagebootste iPad (iOS Simulator) vervangt de wifi-server; echte iPads alleen bij een mijlpaal.
 
 **Nu te doen, door de ouder:**
 1. Kijk de 60 woorden en zinnen na in `curriculum/woorden-ei-ij.js` (lijst A voor niveau 1 en 2, lijst B voor niveau 3), en de hulp: "de korte ei" en "de lange ij". Zegt de juf het anders? Dan passen we de woorden aan.
