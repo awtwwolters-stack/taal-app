@@ -265,7 +265,7 @@ async function useAndCheck(own, other, withCloud) {
 // ---- The test ----
 
 async function testAsItIs() {
-  section('1. Zoals de apps nu zijn (synchronisatie van de Taal App uit), beide kanten op');
+  section('1. Taal App zonder cloud, Reken App met (nep)cloud, beide kanten op');
   taal.path = 'taal-app';
   reken.frame = await open(reken.path);
   taal.frame = await open(taal.path);
@@ -286,7 +286,7 @@ async function testAsItIs() {
 }
 
 async function testWithFakeCloud() {
-  section('2. Allebei met een nagemaakte cloud (zoals later in stap 8), beide kanten op');
+  section('2. Allebei met een nagemaakte cloud (zoals sinds stap 8), beide kanten op');
   taal.path = 'taal-app-cloud';
   taal.frame = await open(taal.path);
   addTestExercises(taal.frame);

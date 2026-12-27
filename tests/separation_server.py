@@ -78,7 +78,9 @@ APPS = {
     'reken-app': (REKEN, fake_cloud('nep-reken')),
     # What chapter 5 warns about: the Reken App simply copied to another folder.
     'gewone-kopie': (REKEN, fake_cloud('nep-kopie')),
-    'taal-app': (TAAL, {}),  # exactly as it is: sync off
+    # Sync off, as on an iPad where nobody signed in yet or the cloud can't load. The real config is
+    # never served here: tests/check_code.py checks that it is this app's own project.
+    'taal-app': (TAAL, {'js/cloud-config.js': lambda _: 'window.FIREBASE_CONFIG = null;'}),
     'taal-app-cloud': (TAAL, fake_cloud('nep-taal')),
     'taal-app-rekenproject': (TAAL, fake_cloud('reken-app-nep')),
     **{f'taal-app-fout-{key}': (TAAL, wrong_names([key])) for key in WRONG_NAMES},

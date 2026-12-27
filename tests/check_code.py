@@ -135,6 +135,34 @@ def proef_server_problems():
     return [f'proefserver: {name}' for name, ok in checks.items() if not ok]
 
 
+CONFIG_VALUE = re.compile(r"(\w+)\s*:\s*'([^']*)'")
+
+
+def config_problems(text, reken_text=''):
+    """js/cloud-config.js: sync off (null), or the config of this app's OWN Firebase project (step 8).
+
+    `reken_text` is the Reken App's js/cloud-config.js, when it is there: no value may be the same.
+    """
+    code = without_comments(text).strip()
+    if code == 'window.FIREBASE_CONFIG = null;':
+        return []
+    found = re.fullmatch(r'window\.FIREBASE_CONFIG = \{([^{}]*)\};', code)
+    if not found:
+        return ['js/cloud-config.js: is niet null en ook geen gewone instelling']
+    config = dict(CONFIG_VALUE.findall(found.group(1)))
+    project = config.get('projectId', '')
+    problems = []
+    if not project.startswith('taal-app') or 'reken' in ' '.join(config.values()).lower():
+        problems.append(f'js/cloud-config.js: project "{project}" is niet het eigen project van de Taal App')
+    if config.get('authDomain') != f'{project}.firebaseapp.com':
+        problems.append('js/cloud-config.js: authDomain hoort niet bij het project')
+    reken_values = {value for _, value in CONFIG_VALUE.findall(without_comments(reken_text))}
+    shared = set(config.values()) & reken_values
+    if shared:
+        problems.append(f'js/cloud-config.js: deelt waarden met de Reken App ({", ".join(sorted(shared))})')
+    return problems
+
+
 def check():
     files = [ROOT / n for n in ('index.html', 'parent.html', 'style.css', 'firestore.rules')]
     files += sorted((ROOT / 'js').rglob('*.js')) + sorted((ROOT / 'curriculum').rglob('*.js'))
@@ -144,9 +172,9 @@ def check():
         text = file.read_text(encoding='utf-8')
         problems += storage_problems(name, text) + leftover_problems(name, text)
 
-    config = without_comments((ROOT / 'js/cloud-config.js').read_text(encoding='utf-8')).strip()
-    if config != 'window.FIREBASE_CONFIG = null;':
-        problems.append('js/cloud-config.js: synchronisatie staat niet uit (mag pas in stap 8)')
+    reken_config = REKEN / 'js/cloud-config.js'
+    problems += config_problems((ROOT / 'js/cloud-config.js').read_text(encoding='utf-8'),
+                                reken_config.read_text(encoding='utf-8') if reken_config.is_file() else '')
 
     version = re.search(r"APP_VERSION = '([^']+)'", (ROOT / 'js/utils.js').read_text(encoding='utf-8')).group(1)
     for page in ('index.html', 'parent.html'):
@@ -180,6 +208,13 @@ def check_the_checker():
     missed += [line for line in ("'3 sommen'", 'repairProfile(x)', "const KEY = 'reken-app-x'") if not leftover_problems('js/app.js', line)]
     missed += [line for line in ('fetch("/x")', 'navigator.sendBeacon(x)', '<form action="x">') if not sends_problems('x', line)]
     false_alarms = [line for line in ('// localStorage.clear() is never used', 'storageRead(KEY)') if storage_problems('js/app.js', line)]
+    own = "window.FIREBASE_CONFIG = {\n  apiKey: 'eigen',\n  authDomain: 'taal-app-x.firebaseapp.com',\n  projectId: 'taal-app-x'\n};"
+    reken = "window.FIREBASE_CONFIG = {\n  apiKey: 'gedeeld',\n  projectId: 'reken-app-y'\n};"
+    bad_configs = [own.replace('taal-app-x', 'reken-app-y'), own.replace("'taal-app-x'", "'iets-anders'"),
+                   own.replace("taal-app-x.firebaseapp", "reken-app-y.firebaseapp"), own.replace("'eigen'", "'gedeeld'"),
+                   'window.FIREBASE_CONFIG = makeConfig();']
+    missed += [config for config in bad_configs if not config_problems(config, reken)]
+    false_alarms += [config for config in (own, 'window.FIREBASE_CONFIG = null;') if config_problems(config, reken)]
     return [f'de controle mist: {line}' for line in missed] + [f'vals alarm: {line}' for line in false_alarms]
 
 

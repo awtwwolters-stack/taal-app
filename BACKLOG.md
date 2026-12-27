@@ -10,9 +10,9 @@ Dit bestand is leidend. `TAAL-APP-OPZET.md` is het startdocument met meer achter
 
 ---
 
-## Nu (2026-12-26)
+## Nu (2026-12-27)
 
-**Stap 1, 2 en 3 zijn klaar. Stap 5 is gebouwd voor één vaardigheid: woorden met ei of ij** (Taaljacht categorie 9, groep 5 en 6). Synchronisatie staat uit. Laat de kinderen de app pas gebruiken als de ouder de woorden heeft nagekeken.
+**Stap 1, 2 en 3 zijn klaar. Stap 5 is gebouwd voor één vaardigheid: woorden met ei of ij** (Taaljacht categorie 9, groep 5 en 6). **Stap 8 (synchronisatie) is naar voren gehaald (T6)** en gebouwd en getest in versie 2026-12-27.1 (Mac en nagebootste iPad, met het eigen account van de ouder); die staat nog niet online. De cloud is na de test weer leeg. Laat de kinderen de app pas gebruiken als de ouder de woorden heeft nagekeken.
 
 **Online sinds 2026-12-27:** `https://awtwwolters-stack.github.io/taal-app/` (openbare repository, GitHub Pages vanaf `main`). Versie 2026-12-26.1 staat online; de zelfcontrole daar geeft geen problemen. De scheidingstest slaagt ook met de Reken App zoals die online staat (2026-12-23.48): start daarvoor `scheidingstest-online` na een verse kopie van de Reken App in de kladmap (`REKEN_APP_DIR`). Testen op een nagebootste iPad (iOS Simulator) vervangt de wifi-server; echte iPads alleen bij een mijlpaal.
 
@@ -96,6 +96,7 @@ De app is voor vier kinderen, in schooljaar 2026–27 in groep 2, 3, 5 en 6. Ze 
 | T3 | **Eerst spelling voor groep 3, 5 en 6** (2026-12-01) | Ieder kind oefent op het eigen niveau. Daarna volgen groep 2, taal en begrijpend lezen; die volgorde ligt nog niet vast |
 | T4 | **Dictees met de iPad-stem, niet met opnames** (2026-12-24) | Xander (nl-NL), snelheid 0,7, 🐢 0,55. In de browser is alleen de eenvoudige versie beschikbaar; de ouder vindt die duidelijk genoeg. Losse klanken (groep 3) niet met deze stem. Klopt het bij de kinderen niet, dan opnames bespreken |
 | T5 | **Schrijven met het eigen toetsenbord (groep 5 en 6) en lettertegels (groep 3)** (2026-12-24) | Het iPad-toetsenbord valt af: het stelt woorden voor en laat dicteren toe. Het eigen toetsenbord en de tegels hebben geen tekstvak (`js/letter-input.js`). Tegels tonen alleen de letters die nodig zijn |
+| T6 | **Synchronisatie vóór stap 6 en 7, met een eigen Firebase-project** (2026-12-27) | De kinderen delen de iPads, dus zonder synchronisatie heeft elke iPad eigen sterren en niveaus. Project `taal-app-836f4`, Spark (gratis), inloggen met Google. Back-ups blijven nodig: de ouder bewaart ze in iCloud Drive of Notities (een website kan zelf niet bij iCloud) |
 
 **Tijdelijk, nog door de ouder of de kinderen te kiezen:** de naam "Taal App" (op het beginscherm "Taal"), de paarse kleur (`#6b5bb5` en `#51439e`) en het icoon, een wit tekstballonnetje op paars.
 
@@ -135,7 +136,7 @@ Beide apps komen op hetzelfde webadres en delen daardoor **één browseropslag**
 | Onderdeel | Status |
 |---|---|
 | Opslagnamen van voortgang, synchronisatie, reservekopie en zelfcontrole | ✅ Beginnen met `taal-app-`, met een slot |
-| Cloud | ✅ `window.FIREBASE_CONFIG = null`. Het rekenproject wordt geweigerd |
+| Cloud | ✅ Eigen project `taal-app-836f4` (T6). Het rekenproject wordt geweigerd; de codecontrole eist een eigen project zonder gedeelde waarden met de Reken App |
 | Back-up | ✅ Formaat en bestandsnamen `taal-app-backup`. Beide apps weigeren elkaars back-up |
 | Back-ups buiten GitHub | ✅ Staat in `.gitignore`, ook voor reken-back-ups |
 | Oude omzettingen | ✅ Verwijderd. `MIGRATIONS` is leeg en de werking is met een verzonnen omzetting getest. Een nieuwe iPad begint met alles als gedaan |
@@ -143,7 +144,7 @@ Beide apps komen op hetzelfde webadres en delen daardoor **één browseropslag**
 | Namen, teksten, kleur en icoon | ✅ Nagelopen; naam, kleur en icoon zijn tijdelijk |
 | Versie | ✅ `2026-12-01.1`, overal gelijk |
 | Lokale server | ✅ `taal-app` op poort 8766 |
-| Eigen Firebase-project | ⏳ Voorstel, keuze van de ouder. Nodig voor stap 8 |
+| Eigen Firebase-project | ✅ Aangemaakt door de ouder (2026-12-27). Regels uit `firestore.rules` staan erin; zonder inloggen weigert de database lezen en schrijven (getest) |
 
 ### Wat de scheidingstest laat zien
 Draaien: zie "Testen" in `CLAUDE.md`. Beide apps staan op `localhost:8770`, in een eigen map. Het testkind heeft in beide apps **dezelfde naam, hetzelfde nummer en hetzelfde nep-account**. De test bedient de knoppen van de apps zelf. Na elke actie vergelijkt hij van de andere app de hele opslag, de open pagina, de nepcloud en de inlogstatus.
@@ -176,7 +177,11 @@ Elke stap moet kloppen voordat de volgende begint.
    - Test eerst met twee browsers, ook als één ervan offline of uitgelogd is geweest. Herhaal de test daarna op twee iPads.
    - Test met echte Firebase-projecten en **alleen testaccounts** of in- en uitloggen in de ene app de andere met rust laat.
    - Controleer dat een ander account niets kan lezen.
-   - De codecontrole eist nu dat synchronisatie uit staat. Pas die regel pas in deze stap aan.
+   - ✅ Gebouwd op 2026-12-27 (T6), vóór stap 6 en 7. De codecontrole eist nu een eigen project in plaats van "uit". De scheidingstest opent de Taal App zonder cloud en met een nagemaakte cloud; de echte instelling komt daar nooit.
+   - ✅ Zonder inloggen: lezen en schrijven geweigerd. De app controleert na het inloggen zelf dat de map van een ander gezin onleesbaar is.
+   - ✅ Getest op 2026-12-27 met het eigen account van de ouder (de cloud was nog leeg; het proefkind is daarna verwijderd, ook uit de cloud): Mac en nagebootste iPad halen elkaars kinderen op, wijzigingen komen binnen enkele seconden aan, tegelijk wijzigen wordt samengevoegd, en een uitgelogde Mac die oefent verliest na opnieuw inloggen niets (sterren van de Mac én weekdoel van de iPad bleven).
+   - **Geleerd:** Safari op de (nagebootste) iPad kreeg na de eerste stand geen live wijzigingen meer tot herladen; opslaan voegde wel goed samen. `experimentalForceLongPolling` in `js/cloud.js` loste dat op. De Reken App gebruikt dezelfde code en heeft dit waarschijnlijk ook: zien de kinderen daar oude sterren tot herladen, dan is dit de oplossing (alleen in een chat van de Reken App aanpassen).
+   - Nog te doen op echte iPads: zonder wifi oefenen en daarna weer verbinden (kon niet in de nagebootste iPad), en op de oude iPad (iOS 15) controleren dat de cloud laadt.
 9. **Kinderen laten oefenen:** bekijk na één week de resultaten en kies dan pas wat volgt.
 
 **Voor de eerste keer online (niet eerder dan de ouder wil):**
@@ -251,7 +256,6 @@ Dek namen, gezichten, cijfers en andere persoonlijke gegevens af. Foto's zijn al
 | Nooit fout gespelde hele woorden tonen, ook niet op antwoordkaarten? | Voor kiezen uit kaarten | Bij ei/ij toont de hulp nooit een fout heel woord. Voor antwoordkaarten nog onderzoek zoeken |
 | Hoe heet de app, en wat worden de kleur en het icoon? | Voor de eerste online versie | Laat de kinderen kiezen; het icoon moet duidelijk anders zijn dan dat van de Reken App |
 | Wat wordt het thema van de wereld, en mogen de grootouders erin? | Voor stap 7 | Leg 2–3 thema's voor en vraag apart toestemming voor de namen |
-| Wordt het een eigen Firebase-project? | Voor stap 8 | Ja, om rekengegevens en het inloggen apart te houden |
 | Wat komt na spelling: groep 2, taal of begrijpend lezen? | Na één week gebruik | Beslis met de resultaten en signalen van school (hoofdstuk 11) |
 
 ## Feedback

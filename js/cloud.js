@@ -1,6 +1,6 @@
 // Cloud sync between iPads (Firebase: Google sign-in + Firestore database), taken over from the Reken App (D12, D20).
-// OFF until step 8 of the BACKLOG: js/cloud-config.js is null. Then only with this app's own
-// Firebase project, so nothing here can reach the maths data or its sign-in.
+// On since step 8 of the BACKLOG (T6), only with this app's own Firebase project (js/cloud-config.js),
+// so nothing here can reach the maths data or its sign-in.
 //
 // Offline-first: localStorage stays the working copy (js/storage.js), so the app starts at once and
 // works without internet. This file sends what changed and brings in what other iPads changed.
@@ -373,7 +373,10 @@ const Cloud = {
     auth = A.getAuth(app);
     db = F.initializeFirestore(app, {
       localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }),
-      ignoreUndefinedProperties: true
+      ignoreUndefinedProperties: true,
+      // Safari on an iPad (simulator, 2026-12-27) got the first snapshot and then no live changes from
+      // other iPads until a reload; saving still combined correctly. Long polling fixed it there.
+      experimentalForceLongPolling: true
     });
     A.onAuthStateChanged(auth, (user) => (user ? connect(user) : disconnect()));
   },
