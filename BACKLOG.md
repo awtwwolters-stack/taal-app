@@ -12,16 +12,16 @@ Dit bestand is leidend. `TAAL-APP-OPZET.md` is het startdocument met meer achter
 
 ## Nu (2026-12-27)
 
-**Stap 1, 2 en 3 zijn klaar. Stap 5 is gebouwd voor één vaardigheid: woorden met ei of ij** (Taaljacht categorie 9, groep 5 en 6). **Stap 8 (synchronisatie) is naar voren gehaald (T6)** en gebouwd en getest in versie 2026-12-27.1 (Mac en nagebootste iPad, met het eigen account van de ouder); die staat nog niet online. De cloud is na de test weer leeg. Laat de kinderen de app pas gebruiken als de ouder de woorden heeft nagekeken.
+**Stap 1, 2 en 3 zijn klaar. Stap 5 (ei/ij) en stap 8 (synchronisatie, T6) staan online** (versie 2026-12-27.1). De ouder is op beide iPads ingelogd en heeft de kinderen toegevoegd.
 
-**Online sinds 2026-12-27:** `https://awtwwolters-stack.github.io/taal-app/` (openbare repository, GitHub Pages vanaf `main`). Versie 2026-12-26.1 staat online; de zelfcontrole daar geeft geen problemen. De scheidingstest slaagt ook met de Reken App zoals die online staat (2026-12-23.48): start daarvoor `scheidingstest-online` na een verse kopie van de Reken App in de kladmap (`REKEN_APP_DIR`). Testen op een nagebootste iPad (iOS Simulator) vervangt de wifi-server; echte iPads alleen bij een mijlpaal.
+**Stap 6 is begonnen voor groep 5 en 6** (versie 2026-12-27.2, online op 2026-12-27): drie nieuwe vaardigheden, zie "Keuzes bij stap 6". Groep 5 en 6 hebben nu 4 vaardigheden in 4 hoofdgroepen. De ouder koos ervoor om online te zetten en de woorden later na te kijken; de kinderen kunnen ze dus al tegenkomen.
+
+**Online sinds 2026-12-27:** `https://awtwwolters-stack.github.io/taal-app/` (openbare repository, GitHub Pages vanaf `main`). De scheidingstest slaagt ook met de Reken App zoals die online staat (2026-12-23.48): start daarvoor `scheidingstest-online` na een verse kopie van de Reken App in de kladmap (`REKEN_APP_DIR`). Testen op een nagebootste iPad (iOS Simulator) vervangt de wifi-server; echte iPads alleen bij een mijlpaal.
 
 **Nu te doen, door de ouder:**
-1. Kijk de 60 woorden en zinnen na in `curriculum/woorden-ei-ij.js` (lijst A voor niveau 1 en 2, lijst B voor niveau 3), en de hulp: "de korte ei" en "de lange ij". Zegt de juf het anders? Dan passen we de woorden aan.
-2. Probeer de vaardigheid op beide iPads, staand en liggend, met het eigen toetsenbord.
-3. Laat een kind van groep 5 of 6 een sessie doen: verstaat het de iPad-stem (T4)? Werkt "Ik hoor niets"?
-
-Pas daarna volgt stap 6 (meer vaardigheden).
+1. Kijk de woorden, zinnen en hulp na: `curriculum/woorden-ei-ij.js`, `woorden-au-ou.js`, `woorden-d-t.js` (met de langere vorm per woord) en `woorden-ig-lijk.js`. Lijst A is voor niveau 1 en 2, lijst B voor niveau 3. Vraag hoe de juf de regels noemt ("de korte ei", "maak het woord langer", "hoor je ug of luk?").
+2. Laat een kind van groep 5 of 6 een sessie doen: verstaat het de iPad-stem (T4)? Werkt "Ik hoor niets"?
+3. Kijk op de oude iPad (iOS 15) of onder de app "cloud: aan" staat, en test één keer zonder internet.
 
 **Uitkomst van stap 3** (details hieronder):
 - Dictees gebruiken de **stem van de iPad** (Xander, nl-NL, de eenvoudige versie) op snelheid 0,7, met 🐢 op 0,55. De ouder vindt die duidelijk genoeg (T4). Nog niet met de kinderen getest: doe dat bij de eerste vaardigheid (stap 5).
@@ -129,6 +129,17 @@ Ook dit zijn geen T-besluiten. Ze kunnen veranderen na het nakijken door de oude
 | **Zonder geluid:** "Ik hoor niets", of een iPad zonder Nederlandse stem → hetzelfde woord als invuloefening. Telt niet als fout en niet voor het niveau | Een kind dat niets hoort, mag niet vastlopen of gestraft worden. Gevolg: op een iPad zonder Nederlandse stem verandert het dicteeniveau niet; "Controleer de app op dit apparaat" meldt dat |
 | **Het eigen toetsenbord werkt ook met een los toetsenbord** (Enter = controleren of verder) | Handig bij testen op de Mac |
 
+### Keuzes bij stap 6 (groep 5 en 6, 2026-12-27)
+Geen T-besluiten: ze kunnen veranderen na het nakijken door de ouder.
+
+| Keuze | Waarom |
+|---|---|
+| **Drie vaardigheden:** au/ou (Taaljacht 15, hoofdgroep Tweeklanken), d/t aan het eind (10a, Verlengen) en -ig/-lijk (Uitgangen). Elk met dezelfde drie niveaus als ei/ij | Elk een eigen hoofdgroep, zodat een sessie ze afwisselt (hooguit 2 per hoofdgroep) |
+| **Soort hulp per vaardigheid** (`help`): *onthouden* (ei/ij, au/ou: geen regel), *verlengen* (d/t: elk woord heeft een langere vorm, `hond → honden`) en *klank* (-ig klinkt als ug, -lijk als luk) | De hulp past bij hoe je het woord leert. Een tip bij een fout volgt dezelfde regel: "Maak het woord langer", of "Zo klinkt het eind, maar zo schrijf je het niet" (alleen als het woord ook echt zo klinkt) |
+| **d/t:** alleen zelfstandige naamwoorden en bijvoeglijke naamwoorden, geen werkwoorden (geen werkwoordspelling in versie 1) en geen klankgelijke paren (hart/hard). Het gat is één streepje: `be_` | De zelfcontrole eist dat je in de langere vorm de letter echt hoort |
+| **-ig/-lijk:** geen getallen (twintig), geen woorden waar het eind anders klinkt (gelijk, big). "-lijk" met streepje telt ook als goed | Het eigen toetsenbord heeft een streepje, en de vraag schrijft "-ig of -lijk?" |
+| **au/ou:** geen klankgelijke paren (rauw/rouw) en geen leenwoorden waar au of ou anders klinkt (douche, cadeau, auto) | Zoals bij ei/ij |
+
 ## Scheiding (hoofdstuk 5)
 
 Beide apps komen op hetzelfde webadres en delen daardoor **één browseropslag**. Een andere map scheidt niets.
@@ -172,6 +183,8 @@ Elke stap moet kloppen voordat de volgende begint.
    - ✅ 🔊, 🐢 en "Ik hoor niets" bij elk dictee, in elke groep.
    - ✅ De zelfcontrole loopt **elk** woord na, in elke vorm, met een lijst expres foute woorden als bewijs. Een fout gespeld woord met een passende zin ziet ze niet: daarvoor is het nakijken door de ouder.
 6. **Spelling uitbreiden** voor groep 3, 5 en 6: per groep minstens 4 vaardigheden in minstens 2 hoofdgroepen. Moet groep 3 op school wachten? Bouw dan verder aan groep 5 en 6, maar noem versie 1 nog niet af.
+   - ✅ Groep 5 en 6 (2026-12-27, versie 2026-12-27.2): au/ou, d/t aan het eind en -ig/-lijk erbij. Zelfcontrole 0 problemen bij 1800 opdrachten, scheidingstest 98/98, een sessie gespeeld op 1024×768. Online; het nakijken van de woorden door de ouder volgt nog.
+   - Nog te doen: groep 3 (wacht op de letterlijn van Atlantis Start). Later voor groep 6: b/p aan het eind bij d/t, en klankgroepen (categorie 13).
 7. **Eigen wereld:** de ouder kiest het thema en keurt het verhaal goed. Controleer de spaarpot, aankopen en vrijgespeelde hoofdstukken. **Neem geen figuren, verhaal of winkel over van de Reken App.**
 8. **Synchronisatie aanzetten** met het eigen Firebase-project.
    - Test eerst met twee browsers, ook als één ervan offline of uitgelogd is geweest. Herhaal de test daarna op twee iPads.

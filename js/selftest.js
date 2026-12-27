@@ -312,10 +312,24 @@ function wordEntryProblem(skill, entry) {
   const word = entry.word;
   if (typeof word !== 'string' || !/^[a-zà-ÿ]+$/.test(word)) return `"${word}" is leeg of heeft andere tekens dan kleine letters`;
   const notAllowed = skill.notAllowed || { words: [], endings: [] };
-  if (notAllowed.words.includes(word)) return `"${word}" klinkt hetzelfde als een woord met de andere schrijfwijze`;
+  if (notAllowed.words.includes(word)) return `"${word}" staat bij de woorden die niet mogen (klinkt als een ander woord, of anders dan de regel)`;
   if (notAllowed.endings.some((ending) => word.endsWith(ending))) return `"${word}" hoort bij een andere categorie (uitgang)`;
   const part = trickyPart(skill, word);
-  if (!part) return `"${word}" heeft niet precies één keer ${Object.keys(skill.spellings).join(' of ')}`;
+  if (!part) {
+    return `"${word}" heeft niet precies één keer ${Object.keys(skill.spellings).join(' of ')}${skill.position === 'end' ? ' aan het eind' : ''}`;
+  }
+  // Making the word longer must let you hear the letter: hond, honden (also bed, bedden; brood, broden).
+  if (skill.help === 'verlengen') {
+    const longer = entry.longer;
+    if (typeof longer !== 'string' || !/^[a-zà-ÿ]+$/.test(longer) || longer === word) return `"${word}" heeft geen goede langere vorm`;
+    // The same start, then the first d or t is this one, before an e (once or doubled: bedden).
+    const start = Math.max(0, part.at - 2);
+    const letters = Object.keys(skill.spellings).join('');
+    const heard = new RegExp(`^[^${letters}]*${part.letters}${part.letters}?e`).test(longer.slice(start));
+    if (!heard || longer.slice(0, start) !== word.slice(0, start)) {
+      return `in "${longer}" hoor je niet de ${part.letters} van "${word}"`;
+    }
+  }
   const sentence = entry.sentence;
   if (typeof sentence !== 'string' || !/^[A-Z].*[.?!]$/.test(sentence)) return `de zin bij "${word}" begint niet met een hoofdletter of eindigt niet met een leesteken`;
   if (wholeWordPositions(sentence, word).length !== 1) return `"${word}" staat niet precies één keer in de zin`;
@@ -324,8 +338,27 @@ function wordEntryProblem(skill, entry) {
   const shows = part.at > 0 ? word.slice(Math.max(0, part.at - 2), part.at + part.letters.length) : word.slice(0, part.letters.length + 1);
   const rest = replaceWholeWord(sentence, word, ' ').toLowerCase();
   if (rest.includes(shows)) return `de zin bij "${word}" laat zien hoe het woord geschreven wordt ("${shows}")`;
+  if (entry.longer && wholeWordPositions(sentence, entry.longer).length) return `de zin bij "${word}" bevat de langere vorm "${entry.longer}"`;
   return null;
 }
+
+// Per skill: words that must each be refused, as proof that the self-check notices them.
+const WRONG_WORDS = {
+  ei_ij: [{ id: 'x', word: 'wijsheid', sentence: 'Dat is wijsheid.' }, { id: 'x', word: 'eis', sentence: 'Dat is mijn eis.' },
+    { id: 'x', word: 'vrolijk', sentence: 'Ik ben vrolijk.' }, { id: 'x', word: 'wijk', sentence: 'Wij wonen in een wijk.' },
+    { id: 'x', word: 'trein', sentence: 'De trein en nog een trein.' }, { id: 'x', word: 'trein', sentence: 'de trein rijdt' },
+    { id: 'x', word: 'Trein', sentence: 'De Trein rijdt.' }, { id: 'x', word: 'kat', sentence: 'De kat slaapt.' }],
+  au_ou: [{ id: 'x', word: 'rauw', sentence: 'Het vlees is rauw.' }, { id: 'x', word: 'douche', sentence: 'Ik sta onder de douche.' },
+    { id: 'x', word: 'blauw', sentence: 'Het blauwe huis is blauw.' }, { id: 'x', word: 'oud', sentence: 'Mijn oude fiets is oud.' }],
+  d_t_eind: [{ id: 'x', word: 'hond', longer: 'honten', sentence: 'De hond blaft.' },
+    { id: 'x', word: 'hond', sentence: 'De hond blaft.' }, { id: 'x', word: 'hond', longer: 'honden', sentence: 'De honden en de hond.' },
+    { id: 'x', word: 'broodt', longer: 'broden', sentence: 'Het broodt is op.' }, { id: 'x', word: 'hart', longer: 'harten', sentence: 'Mijn hart klopt.' },
+    { id: 'x', word: 'trein', longer: 'treinen', sentence: 'De trein rijdt.' }, { id: 'x', word: 'kat', longer: 'kat', sentence: 'De kat slaapt.' },
+    { id: 'x', word: 'brood', longer: 'kaasbroden', sentence: 'Het brood is op.' }],
+  ig_lijk: [{ id: 'x', word: 'twintig', sentence: 'Ik tel tot twintig.' }, { id: 'x', word: 'big', sentence: 'De big is roze.' },
+    { id: 'x', word: 'vrolijkheid', sentence: 'Wat een vrolijkheid.' }, { id: 'x', word: 'kijken', sentence: 'We kijken tv.' },
+    { id: 'x', word: 'aardig', sentence: 'Hij is aardig en heel aardig.' }, { id: 'x', word: 'lastig', sentence: 'Dit lastige werk is lastig.' }]
+};
 
 // Every word of every word skill, in every way it can be asked, and the self-check's own proof that it
 // notices a wrong word.
@@ -364,22 +397,38 @@ function wordListProblems() {
         const problem = exerciseProblem(exercise, skill)
           || (wholeWordPositions(exercise.prompt, entry.word).length ? 'het woord staat al in de vraag' : null)
           || (exercise.mode === 'aanvullen' && !exercise.prompt.includes(exercise.hintContext.gapWord) ? 'het woord met het gat ontbreekt' : null)
-          || (!(exercise.mistakeTips || []).some((tip) => tip.match({ woord: exercise.mode === 'dictee'
-            ? entry.word.replace(exercise.hintContext.letters, Object.keys(skill.spellings).find((l) => l !== exercise.hintContext.letters))
-            : Object.keys(skill.spellings).find((l) => l !== exercise.hintContext.letters) }))
-            ? 'de tip bij de andere schrijfwijze werkt niet' : null);
+          || wrongAnswersWithoutTip(exercise, skill, entry)
+          || (exercise.mode === 'aanvullen' && skill.spellings[exercise.hintContext.letters].startsWith('-')
+            && !exercise.checkAnswer({ woord: skill.spellings[exercise.hintContext.letters] })
+            ? `"${skill.spellings[exercise.hintContext.letters]}" wordt fout gerekend` : null)
+          || (exercise.checkAnswer({ woord: `${exercise.correctAnswer.woord}x` }) ? 'een fout antwoord wordt goed gerekend' : null);
         if (problem) fail(`${problem} bij "${entry.word}" (${exercise.mode})`);
       });
     });
     // The proof: wrong words that must each be refused.
-    [{ id: 'x', word: 'wijsheid', sentence: 'Dat is wijsheid.' }, { id: 'x', word: 'eis', sentence: 'Dat is mijn eis.' },
-      { id: 'x', word: 'vrolijk', sentence: 'Ik ben vrolijk.' }, { id: 'x', word: 'wijk', sentence: 'Wij wonen in een wijk.' },
-      { id: 'x', word: 'trein', sentence: 'De trein en nog een trein.' }, { id: 'x', word: 'trein', sentence: 'de trein rijdt' },
-      { id: 'x', word: 'Trein', sentence: 'De Trein rijdt.' }, { id: 'x', word: 'kat', sentence: 'De kat slaapt.' }]
-      .filter((wrong) => skill.spellings.ei && !wordEntryProblem(skill, wrong))
+    if (!WRONG_WORDS[skill.id]) fail('de zelfcontrole heeft geen expres foute woorden voor deze vaardigheid');
+    (WRONG_WORDS[skill.id] || []).filter((wrong) => !wordEntryProblem(skill, wrong))
       .forEach((wrong) => fail(`de zelfcontrole ziet een fout woord niet: "${wrong.word}" (${wrong.sentence})`));
   });
   return problems;
+}
+
+// The answers a child often gives instead (the other spelling, and for a `klank` skill what the end
+// sounds like) must each get their tip. Returns a problem, or null.
+function wrongAnswersWithoutTip(exercise, skill, entry) {
+  const { letters, at } = exercise.hintContext;
+  const instead = Object.keys(skill.spellings).filter((l) => l !== letters)
+    .concat(skill.help === 'klank' ? [].concat(...Object.values(skill.heardAs)) : []);
+  const missing = instead.map((l) => (exercise.mode === 'dictee' ? withLetters(entry.word, { at, letters }, l) : l))
+    .filter((answer) => !(exercise.mistakeTips || []).some((tip) => tip.match({ woord: answer })));
+  if (missing.length) return `geen tip bij ${missing.join(', ')}`;
+  // "Zo klinkt het eind" only for how this word really sounds: not "aardluk" for aardig.
+  if (skill.help !== 'klank') return null;
+  const soundTip = 'Zo klinkt het eind';
+  const wrongSound = [].concat(...Object.keys(skill.heardAs).filter((l) => l !== letters).map((l) => skill.heardAs[l]))
+    .map((l) => (exercise.mode === 'dictee' ? withLetters(entry.word, { at, letters }, l) : l))
+    .find((answer) => exercise.mistakeTips.some((tip) => tip.text.startsWith(soundTip) && tip.match({ woord: answer })));
+  return wrongSound ? `"${wrongSound}" krijgt de tip dat het zo klinkt` : null;
 }
 
 // Returns what is wrong with one exercise, or null.
