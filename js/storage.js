@@ -283,6 +283,36 @@ function mergeWorld(base, local, remote, hasBase) {
   });
 }
 
+// Words to practise again (js/review-words.js): { [wordKey]: { at, streak, session, done } }. Per
+// word the latest result wins, whichever iPad it came from; a word that left the list on one iPad
+// stays gone (`done`) unless it went wrong again later somewhere else. Needs no base: the same on
+// every iPad, in any order, and again and again.
+const REVIEW_MAX_WORDS = 20; // so a session never consists of mistakes only
+
+function newerReviewEntry(a, b) {
+  if (!a || !b) return a || b;
+  if (a.at !== b.at) return a.at > b.at ? a : b;
+  if (!!a.done !== !!b.done) return a.done ? a : b;
+  return stableStringify(a) >= stableStringify(b) ? a : b;
+}
+
+// At most REVIEW_MAX_WORDS waiting: the ones waiting longest leave first.
+function capReviewWords(words) {
+  const waiting = Object.keys(words).filter((key) => !words[key].done)
+    .sort((a, b) => words[b].at - words[a].at || (a < b ? -1 : 1));
+  waiting.slice(REVIEW_MAX_WORDS).forEach((key) => { delete words[key]; });
+  return words;
+}
+
+function mergeReviewWords(local, remote) {
+  if (!local || !remote) return local || remote;
+  const merged = {};
+  new Set([...Object.keys(local), ...Object.keys(remote)]).forEach((key) => {
+    merged[key] = copyData(newerReviewEntry(local[key], remote[key]));
+  });
+  return capReviewWords(merged);
+}
+
 // Combines this iPad's copy of a child (`local`) with the cloud's (`remote`), keeping what each did
 // since `base`. Without a base (an iPad's first link), the safest choice is made per part.
 // Combining a copy with itself gives that copy, so it is safe to repeat.
@@ -311,6 +341,7 @@ function mergeProfile(base, local, remote) {
       });
     } else if (key === 'practiceDays') value = [...new Set([...(l || []), ...(r || [])])].sort();
     else if (key === 'world') value = mergeWorld(b.world, l, r, hasBase);
+    else if (key === 'reviewWords') value = mergeReviewWords(l, r);
     else value = pickChanged(b[key], l, r, hasBase);
     if (value !== undefined) merged[key] = copyData(value);
   });

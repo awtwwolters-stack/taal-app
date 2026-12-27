@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" data-version="2026-12-01.2">
+<html lang="nl" data-version="2026-12-26.1">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" href="icons/favicon.png">
   <meta name="apple-mobile-web-app-title" content="Taal">
   <meta name="theme-color" content="#6b5bb5">
-  <link rel="stylesheet" href="style.css?v=2026-12-01.2">
+  <link rel="stylesheet" href="style.css?v=2026-12-26.1">
 </head>
 <body>
   <p id="save-warning" class="save-warning hidden" role="alert">⚠️ Opslaan lukt niet op deze iPad. Wat je nu oefent, wordt misschien niet bewaard. Laat de app open en haal een ouder erbij.</p>
@@ -103,10 +103,14 @@
       </div>
       <div class="prompt-row">
         <h2 id="exercise-prompt" class="prompt"></h2>
-        <!-- Only for children still learning to read (groep 3-4): reads the question and the hint aloud. -->
+        <!-- With sound (a dictation): says the word, its sentence and the word again. For children still
+             learning to read (groep 3-4) it also reads the question and the hint aloud. -->
         <button id="speak-button" class="speak-button hidden" type="button" aria-label="Lees voor">🔊</button>
+        <button id="listen-slow-button" class="speak-button hidden" type="button" aria-label="Langzaam luisteren">🐢</button>
       </div>
-      <!-- Above the answer box, so hints stay visible when the iPad keyboard is up. -->
+      <!-- The way out when there is no sound (js/listen.js): never counts as a mistake. -->
+      <button id="no-sound-button" class="link-button no-sound-button hidden" type="button">Ik hoor niets</button>
+      <!-- Above the letter keyboard, so a hint is read before typing again. -->
       <p id="feedback" class="feedback"></p>
 
       <div id="answer-area">
@@ -174,19 +178,25 @@
     })();
   </script>
 
-  <script src="js/utils.js?v=2026-12-01.2"></script>
-  <script src="js/storage.js?v=2026-12-01.2"></script>
-  <script src="js/profiles.js?v=2026-12-01.2"></script>
-  <script src="js/motivation.js?v=2026-12-01.2"></script>
-  <script src="js/mastery.js?v=2026-12-01.2"></script>
-  <script src="js/hints.js?v=2026-12-01.2"></script>
-  <script src="curriculum/index.js?v=2026-12-01.2"></script>
-  <script src="js/exercises/index.js?v=2026-12-01.2"></script>
-  <script src="js/speech.js?v=2026-12-01.2"></script>
-  <script src="js/answer-input.js?v=2026-12-01.2"></script>
-  <script src="js/screen-fit.js?v=2026-12-01.2"></script>
-  <script src="js/app.js?v=2026-12-01.2"></script>
-  <script src="js/cloud-config.js?v=2026-12-01.2"></script>
-  <script type="module" src="js/cloud.js?v=2026-12-01.2"></script>
+  <script src="js/utils.js?v=2026-12-26.1"></script>
+  <script src="js/storage.js?v=2026-12-26.1"></script>
+  <script src="js/profiles.js?v=2026-12-26.1"></script>
+  <script src="js/motivation.js?v=2026-12-26.1"></script>
+  <script src="js/mastery.js?v=2026-12-26.1"></script>
+  <script src="js/hints.js?v=2026-12-26.1"></script>
+  <script src="curriculum/index.js?v=2026-12-26.1"></script>
+  <script src="curriculum/woorden-ei-ij.js?v=2026-12-26.1"></script>
+  <script src="curriculum/spelling.js?v=2026-12-26.1"></script>
+  <script src="js/exercises/index.js?v=2026-12-26.1"></script>
+  <script src="js/exercises/woord.js?v=2026-12-26.1"></script>
+  <script src="js/review-words.js?v=2026-12-26.1"></script>
+  <script src="js/speech.js?v=2026-12-26.1"></script>
+  <script src="js/answer-input.js?v=2026-12-26.1"></script>
+  <script src="js/letter-input.js?v=2026-12-26.1"></script>
+  <script src="js/screen-fit.js?v=2026-12-26.1"></script>
+  <script src="js/listen.js?v=2026-12-26.1"></script>
+  <script src="js/app.js?v=2026-12-26.1"></script>
+  <script src="js/cloud-config.js?v=2026-12-26.1"></script>
+  <script type="module" src="js/cloud.js?v=2026-12-26.1"></script>
 </body>
 </html>

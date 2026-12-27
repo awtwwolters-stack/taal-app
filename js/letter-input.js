@@ -1,6 +1,7 @@
 // Two ways to write a word without the iPad's own keyboard: a letter keyboard and letter tiles.
 // There is no text box, so there should be nothing the iPad can suggest, correct, dictate or write
-// into with a Pencil. Candidates for step 3: for now only the iPad test (tests/ipad-proef) uses them.
+// into with a Pencil. Decision T5: the app uses the keyboard for groep 5 and 6 and will use the tiles
+// for groep 3; the iPad test (tests/ipad-proef) uses both.
 //
 // Both return { element, value(), clear() }. The sizes follow --fit, but a key never gets smaller
 // than 44px (style.css, "Letter keyboard and tiles").
@@ -35,8 +36,9 @@ function letterAnswerLine() {
 }
 
 // A keyboard attached to the iPad works too: its letters arrive one by one, without a text box.
-// `onEnter`: its Enter key.
-function createLetterKeyboard({ onEnter = null } = {}) {
+// `onEnter`: its Enter key. `locked()`: true while nothing may be typed (the answer was right and
+// the next exercise is coming).
+function createLetterKeyboard({ onEnter = null, locked = () => false } = {}) {
   const element = Object.assign(document.createElement('div'), { className: 'letter-input' });
   const line = element.appendChild(letterAnswerLine());
   const letterKeys = [];
@@ -50,11 +52,13 @@ function createLetterKeyboard({ onEnter = null } = {}) {
     shiftKey.setAttribute('aria-pressed', String(capital));
   };
   const add = (letter) => {
+    if (locked()) return;
     if (text.length < LETTER_MAX_LENGTH) text += capital ? letter.toUpperCase() : letter;
     capital = false;
     show();
   };
   const removeLast = () => {
+    if (locked()) return;
     text = text.slice(0, -1);
     show();
   };

@@ -1,6 +1,7 @@
 // Self-check, on this device and in this browser. Run from the Ouder overzicht ("Controleer de app
 // op dit apparaat") and before every release. Checks the separation from the Reken App, backups,
-// combining iPads, the level rules, how answers are compared, and every exercise.
+// combining iPads (also the words to practise again), the level rules, how answers are compared,
+// every word of every word list, and every exercise.
 
 const SELFTEST_EXERCISES_PER_LEVEL = 150;
 const SELFTEST_MAX_PROBLEMS_SHOWN = 8;
@@ -249,6 +250,138 @@ function answerInputProblems() {
   return problems;
 }
 
+// Words to practise again (js/review-words.js) and how two iPads combine them (js/storage.js).
+function reviewWordProblems() {
+  const problems = [];
+  const fail = (text) => problems.push(`Woorden herhalen: ${text}`);
+  const at = (minute) => new Date(2026, 11, 26, 17, minute).getTime();
+  const child = { reviewWords: {} };
+  noteWordResult(child, 's/trein', false, 1, at(0));
+  noteWordResult(child, 's/geit', true, 1, at(1));
+  if (!child.reviewWords['s/trein'] || child.reviewWords['s/geit']) fail('een fout woord komt niet op de lijst, of een goed woord wel');
+  // For a session only words that exist: here a real one, and one that was taken out of the list.
+  const skill = CURRICULUM.skills.find((s) => s.wordLists);
+  const real = skill && skillWords(skill)[0];
+  if (real) {
+    const later = { reviewWords: {} };
+    noteWordResult(later, `${skill.id}/${real.id}`, false, 1, at(0));
+    noteWordResult(later, `${skill.id}/weggehaald-woord`, false, 1, at(1));
+    if (reviewWordsForSession(later, [skill.id], 1).length) fail('een woord uit deze sessie komt nog eens als woord van een vorige keer');
+    const next = reviewWordsForSession(later, [skill.id], 2);
+    if (next.length !== 1 || next[0].wordId !== real.id || reviewWordsForSession(later, ['t'], 2).length) fail('de woorden voor een volgende sessie kloppen niet, of een weggehaald woord komt nog');
+  }
+  noteWordResult(child, 's/trein', true, 1, at(2));
+  if (child.reviewWords['s/trein'].done) fail('één keer goed is al genoeg');
+  noteWordResult(child, 's/trein', true, 2, at(3));
+  if (!child.reviewWords['s/trein'].done || waitingReviewWords(child).length) fail('twee keer op rij goed haalt het woord niet van de lijst');
+  noteWordResult(child, 's/trein', false, 3, at(4));
+  if (child.reviewWords['s/trein'].done) fail('een woord dat weer fout gaat, komt niet terug');
+  const many = { reviewWords: {} };
+  for (let i = 0; i < REVIEW_MAX_WORDS + 5; i++) noteWordResult(many, `s/w${i}`, false, 1, at(i));
+  const waiting = waitingReviewWords(many);
+  if (waiting.length !== REVIEW_MAX_WORDS || waiting.includes('s/w0') || !waiting.includes(`s/w${REVIEW_MAX_WORDS + 4}`)) fail(`meer dan ${REVIEW_MAX_WORDS} woorden, of de nieuwste gaan eraf`);
+
+  // Two iPads: each adds a word, and one finishes a word the other still has waiting.
+  const base = { trein: { at: at(0), streak: 1, session: 1, done: false } };
+  const a = Object.assign(copyData(base), { 'geit': { at: at(5), streak: 0, session: 2, done: false } });
+  const b = { trein: { at: at(6), streak: 2, session: 3, done: true }, klein: { at: at(7), streak: 0, session: 3, done: false } };
+  const m = mergeReviewWords(a, b);
+  if (Object.keys(m).sort().join() !== 'geit,klein,trein') fail('een woord van een van de iPads gaat verloren');
+  if (!m.trein.done) fail('een woord dat op een andere iPad van de lijst ging, komt terug');
+  if (!sameData(mergeReviewWords(b, a), m) || !sameData(mergeReviewWords(m, m), m)) fail('samenvoegen hangt af van de volgorde, of verandert bij herhalen');
+  const later = { trein: { at: at(8), streak: 0, session: 4, done: false } };
+  if (mergeReviewWords(m, later).trein.done) fail('een woord dat daarna weer fout ging, blijft van de lijst');
+  const full = {};
+  const other = {};
+  for (let i = 0; i < REVIEW_MAX_WORDS; i++) {
+    full[`a${i}`] = { at: at(i), streak: 0, session: 1, done: false };
+    other[`b${i}`] = { at: at(30 + i), streak: 0, session: 1, done: false };
+  }
+  const capped = mergeReviewWords(full, other);
+  if (Object.keys(capped).length !== REVIEW_MAX_WORDS || !capped.b0) fail(`samen meer dan ${REVIEW_MAX_WORDS} woorden`);
+  // Inside a whole child, with the version both iPads started from.
+  const childBase = { name: 'Test', stars: 1, reviewWords: base };
+  const merged = mergeProfile(childBase, Object.assign(copyData(childBase), { reviewWords: a }), Object.assign(copyData(childBase), { reviewWords: b }));
+  if (!sameData(merged.reviewWords, m)) fail('bij het samenvoegen van een kind gaan woorden verloren');
+  return problems;
+}
+
+// What is wrong with one word of a word skill (curriculum/), or null. `others`: the other words.
+function wordEntryProblem(skill, entry) {
+  if (!entry || typeof entry.id !== 'string' || !entry.id) return 'een woord zonder id';
+  const word = entry.word;
+  if (typeof word !== 'string' || !/^[a-zà-ÿ]+$/.test(word)) return `"${word}" is leeg of heeft andere tekens dan kleine letters`;
+  const notAllowed = skill.notAllowed || { words: [], endings: [] };
+  if (notAllowed.words.includes(word)) return `"${word}" klinkt hetzelfde als een woord met de andere schrijfwijze`;
+  if (notAllowed.endings.some((ending) => word.endsWith(ending))) return `"${word}" hoort bij een andere categorie (uitgang)`;
+  const part = trickyPart(skill, word);
+  if (!part) return `"${word}" heeft niet precies één keer ${Object.keys(skill.spellings).join(' of ')}`;
+  const sentence = entry.sentence;
+  if (typeof sentence !== 'string' || !/^[A-Z].*[.?!]$/.test(sentence)) return `de zin bij "${word}" begint niet met een hoofdletter of eindigt niet met een leesteken`;
+  if (wholeWordPositions(sentence, word).length !== 1) return `"${word}" staat niet precies één keer in de zin`;
+  if (sentence.length > 55) return `de zin bij "${word}" is te lang voor het scherm`;
+  // The rest of the sentence mustn't show how the word is spelled: "wij" next to "wijk".
+  const shows = part.at > 0 ? word.slice(Math.max(0, part.at - 2), part.at + part.letters.length) : word.slice(0, part.letters.length + 1);
+  const rest = replaceWholeWord(sentence, word, ' ').toLowerCase();
+  if (rest.includes(shows)) return `de zin bij "${word}" laat zien hoe het woord geschreven wordt ("${shows}")`;
+  return null;
+}
+
+// Every word of every word skill, in every way it can be asked, and the self-check's own proof that it
+// notices a wrong word.
+function wordListProblems() {
+  const problems = [];
+  const wordSkills = CURRICULUM.skills.filter((skill) => skill.implemented && skill.wordLists);
+  wordSkills.forEach((skill) => {
+    const fail = (text) => problems.push(`${skill.name}: ${text}`);
+    skill.wordLists.filter((name) => !WORD_LISTS[name]).forEach((name) => fail(`woordenlijst "${name}" bestaat niet`));
+    skill.tiers.forEach((tier) => {
+      if (!tier.wordLists.every((name) => skill.wordLists.includes(name))) fail(`niveau ${tier.tier} gebruikt een lijst die niet bij de vaardigheid staat`);
+      if (skillWords(skill, tier.wordLists).length < 10) fail(`niveau ${tier.tier} heeft minder dan 10 woorden`);
+    });
+    const ids = skillWords(skill).map((entry) => entry && entry.id);
+    if (new Set(ids).size !== ids.length) fail('een woord-id staat er twee keer in');
+    const words = skillWords(skill).map((entry) => entry && entry.word);
+    if (new Set(words).size !== words.length) fail('een woord staat er twee keer in');
+    skillWords(skill).forEach((entry) => {
+      const problem = wordEntryProblem(skill, entry);
+      if (problem) {
+        fail(problem);
+        return;
+      }
+      // Every level that has this word, and the version without sound.
+      const ways = skill.tiers.filter((tier) => tier.wordLists.some((name) => WORD_LISTS[name].includes(entry)))
+        .map((tier) => ({ tier, options: { wordId: entry.id } }))
+        .concat({ tier: skill.tiers[skill.tiers.length - 1], options: { wordId: entry.id, silent: true } });
+      ways.forEach(({ tier, options }) => {
+        let exercise;
+        try {
+          exercise = Exercises[skill.exerciseType](tier, skill, options);
+        } catch (e) {
+          fail(`"${entry.word}" kan niet gevraagd worden (${e.message})`);
+          return;
+        }
+        const problem = exerciseProblem(exercise, skill)
+          || (wholeWordPositions(exercise.prompt, entry.word).length ? 'het woord staat al in de vraag' : null)
+          || (exercise.mode === 'aanvullen' && !exercise.prompt.includes(exercise.hintContext.gapWord) ? 'het woord met het gat ontbreekt' : null)
+          || (!(exercise.mistakeTips || []).some((tip) => tip.match({ woord: exercise.mode === 'dictee'
+            ? entry.word.replace(exercise.hintContext.letters, Object.keys(skill.spellings).find((l) => l !== exercise.hintContext.letters))
+            : Object.keys(skill.spellings).find((l) => l !== exercise.hintContext.letters) }))
+            ? 'de tip bij de andere schrijfwijze werkt niet' : null);
+        if (problem) fail(`${problem} bij "${entry.word}" (${exercise.mode})`);
+      });
+    });
+    // The proof: wrong words that must each be refused.
+    [{ id: 'x', word: 'wijsheid', sentence: 'Dat is wijsheid.' }, { id: 'x', word: 'eis', sentence: 'Dat is mijn eis.' },
+      { id: 'x', word: 'vrolijk', sentence: 'Ik ben vrolijk.' }, { id: 'x', word: 'wijk', sentence: 'Wij wonen in een wijk.' },
+      { id: 'x', word: 'trein', sentence: 'De trein en nog een trein.' }, { id: 'x', word: 'trein', sentence: 'de trein rijdt' },
+      { id: 'x', word: 'Trein', sentence: 'De Trein rijdt.' }, { id: 'x', word: 'kat', sentence: 'De kat slaapt.' }]
+      .filter((wrong) => skill.spellings.ei && !wordEntryProblem(skill, wrong))
+      .forEach((wrong) => fail(`de zelfcontrole ziet een fout woord niet: "${wrong.word}" (${wrong.sentence})`));
+  });
+  return problems;
+}
+
 // Returns what is wrong with one exercise, or null.
 function exerciseProblem(exercise, skill) {
   if (exercise.skillId !== skill.id) return `hoort bij "${exercise.skillId}"`;
@@ -272,6 +405,8 @@ function deviceReport() {
   const report = [];
   const dutch = dutchVoice();
   report.push(speechEngine ? `voorlezen: ja${dutch ? ', Nederlandse stem gevonden' : ' (Nederlandse stem nog niet zichtbaar)'}` : 'voorlezen: niet beschikbaar op dit apparaat');
+  // Without a Dutch voice a dictation becomes a gap exercise, which never changes a level (js/listen.js).
+  if (!speechEngine || !dutch) report.push('dictee: zonder Nederlandse stem worden het invuloefeningen, en dan verandert het niveau van die vaardigheden hier niet');
   report.push(window.visualViewport ? 'passend maken boven het toetsenbord: ja' : 'passend maken boven het toetsenbord: niet beschikbaar');
   let storage = false;
   try { storageWrite(STORAGE_NAMES.selftest, '1'); storageRemove(STORAGE_NAMES.selftest); storage = true; } catch (e) { storage = false; }
@@ -283,7 +418,8 @@ function deviceReport() {
 // Returns { skills, levels, exercises, problems: ['...'], device: [...] }.
 function runSelfTest() {
   const problems = storageNameProblems().concat(backupProblems(), cloudConfigProblems(), migrationProblems(),
-    syncProblems(), levelRuleProblems(), answerProblems(), speechProblems(), answerInputProblems());
+    syncProblems(), reviewWordProblems(), levelRuleProblems(), answerProblems(), speechProblems(), answerInputProblems(),
+    wordListProblems());
   let levels = 0;
   let exercises = 0;
   const skills = CURRICULUM.skills.filter((s) => s.implemented);

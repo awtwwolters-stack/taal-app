@@ -10,19 +10,23 @@ Dit bestand is leidend. `TAAL-APP-OPZET.md` is het startdocument met meer achter
 
 ---
 
-## Nu (2026-12-02)
+## Nu (2026-12-26)
 
-**Stap 1 en 2 zijn klaar. De iPad-proef van stap 3 is gebouwd, maar nog niet op een iPad getest.** De app staat niet online en synchronisatie staat uit. Er zijn **nog geen oefeningen**. Laat de kinderen de app dus nog niet gebruiken.
+**Stap 1, 2 en 3 zijn klaar. Stap 5 is gebouwd voor één vaardigheid: woorden met ei of ij** (Taaljacht categorie 9, groep 5 en 6). De app staat niet online en synchronisatie staat uit. Laat de kinderen de app pas gebruiken als de ouder de woorden heeft nagekeken.
 
-**De ouder heeft op 2026-12-02 alle woorden, zinnen, klanken, hints en kindteksten van de proef goedgekeurd** (`tests/ipad-proef/woorden.js`, `WORDS_APPROVED = true`). Verander je er één? Zet `WORDS_APPROVED` dan terug op `false` en vraag opnieuw goedkeuring. De woorden zijn op 2026-12-01 opgezocht op woordenlijst.org; voor de half getypte en expres foute woorden bij "Schrijven" kan dat niet.
+**Nu te doen, door de ouder:**
+1. Kijk de 60 woorden en zinnen na in `curriculum/woorden-ei-ij.js` (lijst A voor niveau 1 en 2, lijst B voor niveau 3), en de hulp: "de korte ei" en "de lange ij". Zegt de juf het anders? Dan passen we de woorden aan.
+2. Probeer de vaardigheid op beide iPads, staand en liggend, met het eigen toetsenbord.
+3. Laat een kind van groep 5 of 6 een sessie doen: verstaat het de iPad-stem (T4)? Werkt "Ik hoor niets"?
 
-**Nu te doen:**
-1. Controleer of de Mac op de **eigen wifi van het gezin** zit. Start dan `ipad-proef-wifi` via het previewhulpmiddel. Het adres voor de iPad staat in de serveruitvoer. Krijg je geen verbinding? Kijk dan naar de toestemming op de Mac en of de iPad op een gastnetwerk zit. Controleer als eerste of voorlezen zonder https werkt.
-2. Laat de ouder en iemand die de woorden nog niet kent beide iPads testen, staand en liggend. Laat die tweede luisteraar met "Nieuwe luisteraar" beginnen: zo ziet die de antwoorden niet. Maak na elk onderdeel een foto, want de proef bewaart niets.
-3. **Stop de server direct na het testen** (hij stopt ook vanzelf na 2 uur).
-4. Zet de uitslag hieronder, zonder namen. Kies daarna samen hoe kinderen luisteren en schrijven, bouw dat in de app en test het nog één keer op beide iPads.
+Pas daarna volgt stap 6 (meer vaardigheden).
 
-**De ouder kan nu al bij school navragen:** de punten onder "Nodig van school". Zonder die informatie kan stap 4 niet beginnen.
+**Uitkomst van stap 3** (details hieronder):
+- Dictees gebruiken de **stem van de iPad** (Xander, nl-NL, de eenvoudige versie) op snelheid 0,7, met 🐢 op 0,55. De ouder vindt die duidelijk genoeg (T4). Nog niet met de kinderen getest: doe dat bij de eerste vaardigheid (stap 5).
+- **Het iPad-toetsenbord valt af.** Groep 5 en 6 schrijven met het **eigen toetsenbord**, groep 3 met **lettertegels** (T5).
+- **Losse klanken** kunnen niet met de iPad-stem. Groep 3 krijgt opnames, of opdrachten zonder losse klanken.
+
+**Stap 4 (stof bevestigen) voor groep 5 en 6:** de ouder heeft al het beschikbare materiaal gedeeld. Op 2026-12-26 zijn de **Taaljacht-categoriekaarten voor groep 5 en 6** en een voorbeeldplanning online gevonden (zie "Online gevonden" bij Aansluiting op school). Daarmee kan stap 5 voor groep 5 en 6 beginnen. De ouder kijkt de gekozen categorie, de regel en de woorden na. De letterlijn van Atlantis Start is niet openbaar: groep 3 wacht daarop.
 
 ### Stap 3: wanneer is het goed?
 Goedgekeurd als plan op 2026-12-01. De regels staan in `tests/ipad-proef/oordeel.js`. Een manier is pas goed als hij op **beide** iPads goed is. Iets wat één keer misgaat, blijft fout.
@@ -50,16 +54,20 @@ Goedgekeurd als plan op 2026-12-01. De regels staan in `tests/ipad-proef/oordeel
 - **Losse klanken kunnen niet met de iPad-stem.** Op beide iPads klonken ze niet zoals op school. Bespreek voor groep 3 dus opnames, of opdrachten zonder losse klanken. Hele woorden en zinnen met Xander blijven mogelijk.
 - **Voorlezen gaat langzamer** (de ouder, 2026-12-02): gewoon is nu 0,7 (was 0,9) en 🐢 is nu 0,55 (was 0,7). Dit is één snelheid voor alle iPads, omdat kinderen van iPad wisselen. `dutchVoice()` kiest nu eerst de **verbeterde** versie van een Nederlandse stem en daarna pas de eenvoudige. De proef toont welke versie de iPad gebruikt.
 
-**Nog te doen in ronde 2:**
-- Laat iemand luisteren die de woorden niet kent, en vul daarna bij elk woord "Goed" of "Fout" in.
-- Maak de vragen over hulp van de iPad af voor het eigen toetsenbord en de tegels.
-- Kijk op de oude iPad of de uitspraak beter is met de verbeterde Xander (Instellingen → Toegankelijkheid → Gesproken materiaal → Stemmen → Nederlands).
+**Ronde 2 (2026-12-23 en 24, luisteraar kende de woorden niet; oude iPad in Safari, nieuwere iPad in Chrome):**
+- **Losse klanken:** oude iPad ✗ aa, ui; nieuwere iPad ✓. Het oordeel wisselt per keer (in ronde 1 ging het mis bij andere klanken). Ook dat laat zien dat losse klanken met deze stem niet betrouwbaar zijn.
+- **Luisteren en de vragen bij het eigen toetsenbord en de tegels** zijn in de proef niet afgemaakt. De ouder vindt de stem op de nieuwe snelheid **duidelijk genoeg voor een dictee** (2026-12-24). Het eigen toetsenbord en de tegels hebben geen tekstvak, dus de iPad kan daar niets voorstellen, verbeteren of dicteren. De vragen daarover zijn daarom niet meer nodig. Waar ingevuld, pasten ze staand en liggend.
+- **Verbeterde stem: nee (2026-12-23).** Na het downloaden van de verbeterde Xander toonden beide iPads (iOS 15 en 27) in de browser nog de eenvoudige versie. De browser geeft webpagina's alleen de eenvoudige stem. Een dictee gebruikt dus die stem, of opnames.
+
+**Geleerd:**
+- Er is niet altijd Safari: op een iPad kan de proef ook in Chrome (dezelfde WebKit-techniek). Noteer bij de uitslag welke browser is gebruikt. "Zet op beginscherm" werkt vanuit Chrome pas vanaf iOS 16.4, dus op de oude iPad alleen via Safari.
+- Het wifi-adres van de Mac verandert soms (eerst …2.123, later …2.29). Geef bij elke start het adres uit de serveruitvoer.
 
 **Getest in de browser op de Mac:**
 - De hele proef, met een nagemaakte stem zodat er geen geluid klonk. Bij alle drie de manieren paste de opdracht met een lange zin en een hint van twee regels, liggend (1024×768) en staand (768×1024). Voor het iPad-toetsenbord is de zichtbare hoogte nagebootst: 330 px liggend en 600 px staand.
 - De zelfcontrole van de proef, de zelfcontrole van de app, de codecontrole (ook met nagemaakte verzoeken aan de proefserver) en de scheidingstest slagen. De 8 punten uit de code-review zijn opgelost.
 
-**Nog niet getest:** of de iPads een verbeterde stem laten gebruiken door de browser, ronde 2 van de proef, en echt Firebase (stap 8).
+**Nog niet getest:** of de kinderen de stem goed verstaan (doe dat in stap 5), en echt Firebase (stap 8).
 
 **Geleerd:** "de eerste stem die met `nl` begint" kan een Vlaamse stem zijn. Op de Mac was dat Ellen (nl-BE) in plaats van Xander (nl-NL). De taal-app kiest nu eerst `nl-NL`. De Reken App heeft de oude regel nog. Meld dat aan de ouder, maar wijzig daar vanuit dit project niets.
 
@@ -84,6 +92,8 @@ De app is voor vier kinderen, in schooljaar 2026–27 in groep 2, 3, 5 en 6. Ze 
 | T1 | **Een aparte app met een eigen wereld** (2026-12-01) | De spelregels zijn gelijk, maar de sterren, spaarpot, wereld en het verhaal zijn apart. De taal-app leest of wijzigt nooit gegevens van de Reken App. Nadeel: kinderen sparen op twee plekken |
 | T2 | **Een eigen weekdoel, standaard 2 dagen** (2026-12-01) | Het rekendoel verandert niet (standaard 4 dagen). De ouder kan het taaldoel per kind aanpassen |
 | T3 | **Eerst spelling voor groep 3, 5 en 6** (2026-12-01) | Ieder kind oefent op het eigen niveau. Daarna volgen groep 2, taal en begrijpend lezen; die volgorde ligt nog niet vast |
+| T4 | **Dictees met de iPad-stem, niet met opnames** (2026-12-24) | Xander (nl-NL), snelheid 0,7, 🐢 0,55. In de browser is alleen de eenvoudige versie beschikbaar; de ouder vindt die duidelijk genoeg. Losse klanken (groep 3) niet met deze stem. Klopt het bij de kinderen niet, dan opnames bespreken |
+| T5 | **Schrijven met het eigen toetsenbord (groep 5 en 6) en lettertegels (groep 3)** (2026-12-24) | Het iPad-toetsenbord valt af: het stelt woorden voor en laat dicteren toe. Het eigen toetsenbord en de tegels hebben geen tekstvak (`js/letter-input.js`). Tegels tonen alleen de letters die nodig zijn |
 
 **Tijdelijk, nog door de ouder of de kinderen te kiezen:** de naam "Taal App" (op het beginscherm "Taal"), de paarse kleur (`#6b5bb5` en `#51439e`) en het icoon, een wit tekstballonnetje op paars.
 
@@ -102,6 +112,19 @@ Dit zijn geen T-besluiten. Ze kunnen nog veranderen.
 | **"Traag" staat uit**, tenzij een opdracht zelf `slowAfterMs` meegeeft. De controle op willekeurig getyp is weg | Beide regels pasten alleen bij rekenen. Kies de grenzen in stap 5 (hoofdstuk 4) |
 | **Het volgende sterrendoel en de knop naar de wereld zijn nog niet te zien.** Sterren tellen wel al mee | Er zijn nog geen figuren. Komen die in stap 7, dan zijn eerder verdiende sterren niet verloren |
 | **`.claude/` staat in `.gitignore`** | `launch.json` mag niet op GitHub. Let op: in de Reken App staat dat bestand wél in git, anders dan de opzet zegt |
+
+### Keuzes bij stap 5 (ei/ij, 2026-12-26)
+Ook dit zijn geen T-besluiten. Ze kunnen veranderen na het nakijken door de ouder of het gebruik.
+
+| Keuze | Waarom |
+|---|---|
+| **Drie niveaus:** 1 = de letters invullen (`tr__n`, groep 5), 2 = dictee met lijst A (groep 5), 3 = dictee met lijst B, langere woorden (groep 6) | Invullen is makkelijker dan zelf schrijven. Elk niveau heeft minstens 10 woorden; de zelfcontrole loopt elk woord na |
+| **Woorden en zinnen zijn zelf gemaakt**, niet uit Taaljacht. Geen klankgelijke woorden (ijs/eis, zei/zij), geen -lijk of -heid, één ei of ij per woord, en de zin verraadt de spelling niet | Bij klankgelijke woorden bepaalt de betekenis de spelling: dat is een andere vaardigheid. De zelfcontrole bewaakt deze regels |
+| **De hulp toont nooit een fout gespeld heel woord.** Hint 1: ze klinken hetzelfde. Hint 2: het woord met een gat. Hint 3: het goede woord | Ei/ij heeft geen regel; het woordbeeld moet goed blijven |
+| **"Traag" na 20 seconden bij invullen; bij een dictee nooit** | Luisteren (en opnieuw luisteren) duurt zo lang als het duurt |
+| **Woorden om te herhalen** (`js/review-words.js`): niet in één keer goed → hetzelfde woord komt na 2 tot 4 opdrachten terug, en in een volgende sessie hooguit elke derde opdracht. Twee keer op rij goed: van de lijst. Hooguit 20 per kind | Herhalen telt **niet** voor het niveau: een woord dat net is voorgedaan, zegt niets over de hele categorie. Samenvoegen van iPads: per woord wint het nieuwste resultaat (`mergeReviewWords`) |
+| **Zonder geluid:** "Ik hoor niets", of een iPad zonder Nederlandse stem → hetzelfde woord als invuloefening. Telt niet als fout en niet voor het niveau | Een kind dat niets hoort, mag niet vastlopen of gestraft worden. Gevolg: op een iPad zonder Nederlandse stem verandert het dicteeniveau niet; "Controleer de app op dit apparaat" meldt dat |
+| **Het eigen toetsenbord werkt ook met een los toetsenbord** (Enter = controleren of verder) | Handig bij testen op de Mac |
 
 ## Scheiding (hoofdstuk 5)
 
@@ -138,13 +161,13 @@ Elke stap moet kloppen voordat de volgende begint.
 
 1. ✅ **Project maken:** map, lokale git-repository zonder GitHub-koppeling, `CLAUDE.md` en `BACKLOG.md`.
 2. ✅ **Apps scheiden:** hoofdstuk 5 afgerond en getest. Synchronisatie staat uit.
-3. ⏳ **Geluid en invoer testen** (proef gebouwd, iPads nog testen) op de oude en een nieuwere iPad, staand en liggend (hoofdstuk 8). De woorden in deze proef tellen niet mee voor het niveau.
-4. **Stof bevestigen:** informatie van school verzamelen. De ouder kijkt categorieën, geheugensteunen en de eerste woordenlijsten na.
-5. **Eén vaardigheid helemaal af:** één categorie voor groep 5 of 6, van voorbeeld en hulp tot niveau, herhaling, resultaten, pauze en opslag.
-   - De lijst met woorden om te herhalen (per woord-id, hooguit 20 per kind) heeft een **eigen samenvoegregel en tests** nodig.
-   - Kies per soort opdracht een grens voor "traag". Laat kiezen uit kaarten niet zonder meer even zwaar tellen als zelf schrijven.
-   - Voorlezen moet bij elk dictee kunnen, niet alleen t/m groep 4 (`offersReadAloud()` moet dan veranderen).
-   - De zelfcontrole moet **elk** woord nalopen, niet alleen een steekproef (hoofdstuk 7).
+3. ✅ **Geluid en invoer testen** (2026-12-24; zie "Stap 3") op de oude en een nieuwere iPad, staand en liggend (hoofdstuk 8). De woorden in deze proef tellen niet mee voor het niveau.
+4. **Stof bevestigen** (groep 5 en 6 grotendeels; groep 3 wacht op school): informatie van school verzamelen. De ouder kijkt categorieën, geheugensteunen en de eerste woordenlijsten na.
+5. **Eén vaardigheid helemaal af** — gebouwd (2026-12-26): ei/ij, zie "Keuzes bij stap 5". Getest in de browser: alle drie de tests, liggend en staand. **Nog te doen:** de ouder kijkt de woorden en hulp na, test op beide iPads, en een kind luistert voor het eerst echt (T4).
+   - ✅ Eigen samenvoegregel en tests voor de woorden om te herhalen.
+   - ✅ Grens voor "traag" per soort opdracht. Kiezen uit kaarten bestaat nog niet.
+   - ✅ 🔊, 🐢 en "Ik hoor niets" bij elk dictee, in elke groep.
+   - ✅ De zelfcontrole loopt **elk** woord na, in elke vorm, met een lijst expres foute woorden als bewijs. Een fout gespeld woord met een passende zin ziet ze niet: daarvoor is het nakijken door de ouder.
 6. **Spelling uitbreiden** voor groep 3, 5 en 6: per groep minstens 4 vaardigheden in minstens 2 hoofdgroepen. Moet groep 3 op school wachten? Bouw dan verder aan groep 5 en 6, maar noem versie 1 nog niet af.
 7. **Eigen wereld:** de ouder kiest het thema en keurt het verhaal goed. Controleer de spaarpot, aankopen en vrijgespeelde hoofdstukken. **Neem geen figuren, verhaal of winkel over van de Reken App.**
 8. **Synchronisatie aanzetten** met het eigen Firebase-project.
@@ -195,11 +218,22 @@ Uit de schoolgids 2026–2027, door het startdocument bekeken op 2026-12-01. De 
 - Bij groep 6 stond nog een toets met de onderdelen "Kaarten", "Tabellen, grafieken en schema's" en "Internet" (informatie verwerken). Welke methode dat is, is nog niet bekend.
 - Rekenen (WIG) en geschiedenis (Brandaan) horen niet bij deze app.
 
-**Nog niet bekend:** de volledige letterlijn van Atlantis Start, de Taaljacht-categorieën en regels voor groep 5 en 6, en wat elk kind nu leert. Raad dit niet. Neem geen woordreeksen, zinnen of opdrachten over uit schoolboeken of betaalde apps.
+**Online gevonden (2026-12-26, alleen gelezen; niets uit de bestanden staat in het project):**
+- **Taaljacht-categoriekaarten groep 5 en 6** (Zwijsen, "blok 1-8"), op de sites van twee andere scholen. Elke kaart toont een plaatje met voorbeeldwoord en de lastige letters in kleur. Ze geven **geen naam, nummer of regel**; die staan in de handleiding. De kaarten laten zien welke klankpatronen het jaar dekt:
+  - **Groep 5 (15 kaarten):** ng/nk aan het eind; ei/ij en au/ou; f/v en s/z (enkelvoud en meervoud); eer, oor, eur; aai, ooi, oei; eeuw, ieuw, uw; samenstellingen; verkleinwoorden; onbeklemtoonde ge-, be-, ver-; d/t aan het eind; één of twee medeklinkers (klankgroepen); ch/cht; -ig/-lijk; -eren, -elen, -enen; de i die als ie klinkt.
+  - **Groep 6 (18 kaarten):** ei/ij en au/ou; tussenletters -en- en -e- in samenstellingen; verkleinwoorden; d/t en b/p aan het eind; één of twee medeklinkers; ch/cht; -ig/-lijk; -heid en -teit; -isch; apostrof ('s en meervoud op 's); -eren, -elen, -enen; hoofdletters bij namen; i als ie; c als s; c als k; g als zj; -tie als (t)sie; th.
+- **Nummers en volgorde:** een artikel van GGO Advies (december 2023) toont de Taaljacht-planning van **groep 5, blok 3**: week 1 categorie **13 klankgroepenwoorden**, week 2 **12b** (-eren, -elen, -enen), week 3 **9 woorden met ei of ij**. Herhaald worden onder meer 8 (eeuw, ieuw, uw), 10a (d of t), 11a (verkleinwoorden), 14 (ch, cht) en 15 (au, ou). Categorie 13 komt terug in de instructie van blok 4, 5, 7 en 8; categorie 9 wordt herhaald in blok 4, 5, 7 en 8. Dit klopt met het werkblad van groep 5, blok 3 (ei/ij) uit de opzet. Het is maar één blok: de planning van de andere blokken is niet openbaar gevonden.
+- **Werkwoordspelling** begint in groep 6, blok 7 (Zwijsen). Past bij "niet in versie 1".
+- **Taaljacht taal groep 6** (visuele leerlijn): grammatica zit verweven in de taalthema's, zoals zelfstandige naamwoorden en werkwoorden (blok 3), voegwoorden (blok 5 en 6), bijvoeglijke naamwoorden en vraagwoorden. Een apart overzicht van woordsoorten en zinsdelen per blok is niet gevonden.
+- **Atlantis Start:** zes blokken van zes weken, elk met een thema. Kinderen leren letters met hun **alfabetnaam** en duiden klinkers en medeklinkers aan met fiches. Spelling staat nooit los en heeft geen gepubliceerde categorieën. De **lettervolgorde is niet openbaar**; die staat alleen in de handleiding.
+
+**Nog niet bekend:** de lettervolgorde van Atlantis Start, de officiële namen, regels en geheugensteunen van elke Taaljacht-categorie, de planning van de andere blokken en wat elk kind nu lastig vindt. Raad dit niet. Neem geen woordreeksen, zinnen of opdrachten over uit schoolboeken, de gevonden bestanden of betaalde apps. Kies eigen woorden en controleer ze bij woordenlijst.org.
+
+Bronnen: [categoriekaarten groep 5](https://kompasalmere.nl/storage/uploads/f3f72e8/files/Taaljacht_spelling_categorieen_groep_5.pdf), [categoriekaarten groep 6](https://ark-almere.nl/files/downloads/44776/Taaljacht_spelling_categorieen_groep61_2.pdf), [visuele leerlijn taal groep 6](https://ark-almere.nl/files/downloads/44772/TJT_visueleleerlijn_gr6_Taal.pdf), [GGO: doelgericht werken met spelling](https://www.ggo-advies.nl/.cm4all/uproc.php/0/Artikel%20-%20doelgericht%20werken%20met%20spelling%20-%20Gewoon%20Goed%20Onderwijs.pdf?cdp=a&_=18c17465498), [Atlantis Start: opbouw](https://delubas.nl/methodes/atlantis-start-groep-3/opbouw), [didactiek](https://delubas.nl/methodes/atlantis-start-groep-3/didactiek), [spelling](https://delubas.nl/methodes/atlantis-start-groep-3/spelling-voor-groep-3).
 
 ### Nodig van school
 1. **Groep 3:** een foto van de letterlijn of een overzicht van de aangeboden letters. Wanneer zegt de leerkracht de letternaam en wanneer de klank?
-2. **Groep 5 en 6:** een foto van de categoriekaart of -poster, het huidige blok en een **nagekeken blokdictee** (dat laat zien welke categorieën misgaan). Voor groep 6 ook de nagekeken grammaticatoets: welke woordsoorten en zinsdelen komen erin? Welke regels of geheugensteunen moeten de kinderen gebruiken?
+2. **Groep 5 en 6** (de categoriekaarten zijn online gevonden): het huidige blok en, als het er komt, een **nagekeken blokdictee** (dat laat zien welke categorieën misgaan). Voor groep 6 ook de nagekeken grammaticatoets: welke woordsoorten en zinsdelen komen erin? Welke regels of geheugensteunen moeten de kinderen gebruiken?
 3. **Als het bekend is:** welke spellingmethode groep 5 en 6 vorig jaar gebruikten en wat nog lastig is.
 
 Dek namen, gezichten, cijfers en andere persoonlijke gegevens af. Foto's zijn alleen om te lezen en **komen niet in de repository**. Zet hier zonder namen welke stof en begrippen zijn bevestigd.
@@ -210,9 +244,9 @@ Dek namen, gezichten, cijfers en andere persoonlijke gegevens af. Foto's zijn al
 |---|---|---|
 | Welke toets in groep 6 heeft de onderdelen "Kaarten", "Tabellen, grafieken en schema's" en "Internet"? | Voor begrijpend lezen | Vraag de naam van de methode; gok niet |
 | Welke letters kent groep 3, en wanneer gebruikt de leerkracht de letternaam of de klank? | Voor de inhoud van groep 3 | Vraag dit aan school; gok niet |
-| Welke categorieën en geheugensteunen horen bij groep 5 en 6? | Voor de eerste vaardigheid | Gebruik de kaart of poster van school |
-| Opnames voor losse klanken, en eigen toetsenbord of tegels? | Na ronde 2 van de iPad-proef | Het iPad-toetsenbord en losse klanken met de iPad-stem vallen af (ronde 1). Groep 3 gebruikt in elk geval tegels |
-| Nooit fout gespelde hele woorden tonen, ook niet op antwoordkaarten? | Voor stap 5 | Waarschijnlijk wel. Zoek eerst onderzoek; het is nog geen vaste regel |
+| Welke regels en geheugensteunen horen bij de Taaljacht-categorieën? | Voor de hint van de eerste vaardigheid | De kaarten zijn gevonden, de regels niet. Laat de ouder de hint nakijken, of vraag het kind hoe de juf het zegt |
+| Opnames voor losse klanken in groep 3? | Voor de eerste vaardigheid van groep 3 | Ja, of opdrachten zonder losse klanken. Wie spreekt ze in? Neem ze op zoals de leerkracht de klank zegt |
+| Nooit fout gespelde hele woorden tonen, ook niet op antwoordkaarten? | Voor kiezen uit kaarten | Bij ei/ij toont de hulp nooit een fout heel woord. Voor antwoordkaarten nog onderzoek zoeken |
 | Hoe heet de app, en wat worden de kleur en het icoon? | Voor de eerste online versie | Laat de kinderen kiezen; het icoon moet duidelijk anders zijn dan dat van de Reken App |
 | Wat wordt het thema van de wereld, en mogen de grootouders erin? | Voor stap 7 | Leg 2–3 thema's voor en vraag apart toestemming voor de namen |
 | Wordt het een eigen Firebase-project? | Voor stap 8 | Ja, om rekengegevens en het inloggen apart te houden |

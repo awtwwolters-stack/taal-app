@@ -104,6 +104,12 @@ function el(frame, id) {
   return frame.contentDocument.getElementById(id);
 }
 
+// "Kinderen toevoegen of wijzigen". In the Reken App a parent holds that button for 3 seconds (its
+// D28, since 2026-12-20) and a tap no longer opens it; the hold ends in showSetup, in both apps.
+function openSetup(frame) {
+  run(frame, 'showSetup(null)');
+}
+
 function shown(frame, id) {
   return !el(frame, id).classList.contains('hidden');
 }
@@ -122,7 +128,7 @@ async function open(path, page = 'index.html') {
 async function addChild(frame, name = CHILD, time = CHILD_ID_TIME) {
   const page = frame.contentWindow;
   run(frame, 'showProfiles()');
-  el(frame, 'open-setup-button').click();
+  openSetup(frame);
   el(frame, 'profile-name').value = name;
   el(frame, 'profile-groep').value = '6';
   const realNow = page.Date.now;
@@ -132,7 +138,8 @@ async function addChild(frame, name = CHILD, time = CHILD_ID_TIME) {
   await until('namenscherm', () => shown(frame, 'screen-profiles'));
 }
 
-// The Taal App has no exercises yet: made-up ones, only inside the test page.
+// Made-up exercises, only inside the test page, next to the app's own: so every session has skills
+// in two main groups. Their words are letters only: the Taal App's letter keyboard has no digits.
 function addTestExercises(frame) {
   run(frame, `
     ['Groep A', 'Groep B'].forEach((category, c) => [1, 2].forEach((n) => CURRICULUM.skills.push({
@@ -140,7 +147,7 @@ function addTestExercises(frame) {
       groepen: [1, 8], prerequisites: [], tiers: [{ tier: 1, groep: 3 }, { tier: 2, groep: 6 }]
     })));
     Exercises.test = (tier, skill) => {
-      const word = 'test' + randomInt(1, 99999);
+      const word = 'test' + [1, 2, 3, 4].map(() => 'abcdefghjkmnprstuvwxz'[randomInt(0, 20)]).join('');
       return { skillId: skill.id, exerciseType: 'test', prompt: 'Typ ' + word, answerFields: [{ key: 'antwoord' }],
         correctAnswer: { antwoord: word }, hintContext: { word } };
     };
@@ -149,7 +156,16 @@ function addTestExercises(frame) {
   `);
 }
 
+// The Taal App: its letter keyboard (decision T5), with the keys of a keyboard attached to the iPad.
+// The Reken App: its answer boxes.
 function typeAnswer(frame, wrong) {
+  if (run(frame, "typeof answerBoard !== 'undefined'")) {
+    const answer = Object.values(run(frame, 'currentExercise.correctAnswer'))[0];
+    const keys = [...(wrong ? 'fout' : String(answer))];
+    run(frame, `answerBoard.clear(); ${JSON.stringify(keys)}.forEach((key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })))`);
+    el(frame, 'submit-button').click();
+    return;
+  }
   const values = JSON.parse(run(frame, 'JSON.stringify(currentExercise.helpSumActive ? { antwoord: currentExercise.helpSum.answer } : currentExercise.correctAnswer)'));
   run(frame, 'activeInputs()').forEach((input, i) => {
     const value = values[input.dataset.key];
@@ -186,7 +202,7 @@ function finishedSessions(app) {
 async function removeChild(app) {
   const { frame } = app;
   run(frame, 'showProfiles()');
-  el(frame, 'open-setup-button').click();
+  openSetup(frame);
   [...el(frame, 'setup-list').children].find((item) => item.textContent.startsWith(CHILD)).querySelector('button').click();
   el(frame, 'delete-profile-button').click();
 }
@@ -204,7 +220,7 @@ async function restore(app, contents) {
 
 async function signIn(app) {
   run(app.frame, 'showProfiles()');
-  el(app.frame, 'open-setup-button').click();
+  openSetup(app.frame);
   el(app.frame, 'sync-signin-button').click();
   await until(`${app.name}: ingelogd`, () => run(app.frame, 'Cloud.state') === 'on');
   run(app.frame, 'showProfiles()');
@@ -212,7 +228,7 @@ async function signIn(app) {
 
 async function signOut(app) {
   run(app.frame, 'showProfiles()');
-  el(app.frame, 'open-setup-button').click();
+  openSetup(app.frame);
   el(app.frame, 'sync-signout-button').click();
   await until(`${app.name}: uitgelogd`, () => run(app.frame, 'Cloud.state') === 'signedOut');
   run(app.frame, 'showProfiles()');
@@ -308,7 +324,7 @@ async function testSelfCheck() {
   check(`Goede versie: geen problemen${result.problems.length ? ` (WEL: ${result.problems.join('; ')})` : ''}`, result.problems.length === 0);
   addTestExercises(good);
   const withExercises = run(good, 'runSelfTest()');
-  check('Met testopdrachten: die worden gecontroleerd, zonder problemen', withExercises.exercises === 4 * 2 * 150 && withExercises.problems.length === 0);
+  check('Met testopdrachten: die worden gecontroleerd, zonder problemen', withExercises.exercises === result.exercises + 4 * 2 * 150 && withExercises.problems.length === 0);
   run(good, "Hints.test = () => 'Een uitleg zonder het antwoord'");
   check('Expres foute opdracht (uitleg zonder antwoord): de zelfcontrole ziet dat', run(good, 'runSelfTest()').problems.length === 8);
   good.remove();

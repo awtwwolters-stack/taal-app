@@ -32,6 +32,13 @@ function helpText(ex) {
   return ex.repeated ? `${help} (zelfde antwoord nog eens)` : help; // the tip wasn't read
 }
 
+// Why an exercise doesn't count for the level (app.js, concludeExercise).
+function exerciseNote(ex) {
+  if (ex.review) return 'woord nog eens (telt niet voor het niveau)';
+  if (ex.silent) return 'zonder geluid (telt niet voor het niveau)';
+  return '';
+}
+
 const ALL_CHILDREN = 'all';
 const OVERVIEW_DAYS = 7;
 
@@ -130,7 +137,7 @@ function renderSessions(state, skillsById, profileId) {
         (ex.answers || []).join(' → '),
         helpText(ex),
         ex.seconds,
-        ex.reason,
+        [ex.reason, exerciseNote(ex)].filter(Boolean).join('; '),
         ex.levelChange || ''
       ]));
     });
@@ -182,6 +189,16 @@ function renderSkills(state, profileId) {
       change ? `${formatDate(change.at)}: ${change.reason}` : '-'
     ]));
   });
+  // Words this child got wrong and practises again (js/review-words.js), longest waiting first.
+  const words = waitingReviewWords(profile).map((key) => {
+    const [skillId, wordId] = key.split('/');
+    const skill = CURRICULUM.skills.find((s) => s.id === skillId);
+    const entry = skill && skill.wordLists ? skillWord(skill, wordId) : null;
+    return entry ? entry.word : wordId;
+  });
+  document.getElementById('review-words-list').textContent = words.length
+    ? `Woorden om nog eens te oefenen (${words.length} van hooguit ${REVIEW_MAX_WORDS}): ${words.join(', ')}.`
+    : 'Er staan geen woorden klaar om nog eens te oefenen.';
 }
 
 function renderBackupStatus(state) {

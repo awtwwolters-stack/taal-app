@@ -188,6 +188,8 @@ body.in-session .footer { display: none; }
   background: #fff; font-size: 1.5rem; cursor: pointer; padding: 0;
 }
 .speak-button:active { transform: scale(0.95); }
+/* "Ik hoor niets" (js/listen.js): small, under the question, but still a finger's height. */
+.no-sound-button { display: block; margin: 0 auto; min-height: 44px; font-size: calc(1rem * var(--fit, 1)); }
 
 /* iPad in landscape with the keyboard up leaves only ~330px of visible height: use the width
    instead. Question on the left; answer boxes, hint and buttons on the right.

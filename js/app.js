@@ -1,6 +1,7 @@
 // Screen flow and session orchestration, taken over from the Reken App (its D-numbers below) without
-// anything about maths. Sound, the answer box and fitting the screen are in js/speech.js,
-// js/answer-input.js and js/screen-fit.js. Reads CURRICULUM (curriculum/), uses mastery.js for selection/tracking and
+// anything about maths. Sound, listening, the letter keyboard and fitting the screen are in
+// js/speech.js, js/listen.js, js/letter-input.js and js/screen-fit.js; words to practise again in
+// js/review-words.js. Reads CURRICULUM (curriculum/), uses mastery.js for selection/tracking and
 // js/exercises/ + hints.js for content. Keep language parts in their own files: this one is large.
 
 const MAX_HINT_LEVEL = 3;
@@ -41,6 +42,7 @@ function showScreen(name) {
   // During practice the card sits at the top, so question and answer stay above the iPad keyboard.
   // The pause screen counts as practice too: the parent link stays hidden there.
   document.body.classList.toggle('in-session', name === 'session' || name === 'pause');
+  document.body.classList.toggle('letters', name === 'session' || name === 'pause'); // the letter keyboard's width
   stopSpeaking();
 }
 
@@ -59,19 +61,15 @@ function init() {
   appState = loadState();
   el('start-button').addEventListener('click', startSession);
   el('play-again-button').addEventListener('click', showGreeting);
-  buildAnswerInputs();
-  el('submit-button').addEventListener('click', () => {
-    onSubmit();
-    // A tap may count as a user action to (re)open the iPad keyboard: keep the answer box focused.
-    if (!el('answer-area').classList.contains('hidden')) answerInputs[0].focus();
-  });
+  buildAnswerBoard();
+  el('submit-button').addEventListener('click', onSubmit);
   el('next-button').addEventListener('click', onNext);
   el('pause-button').addEventListener('click', pauseSession);
   el('resume-button').addEventListener('click', resumeSession);
   // Switching to another app or locking the iPad pauses too, so coming back is calm.
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseSession(); });
-  // Pressing a button must not pull focus away from the answer box (that closes the iPad keyboard).
   el('speak-button').addEventListener('click', speakExercise);
+  setUpListening(); // js/listen.js
   // Some browsers list their voices only after a moment: re-check whether a Dutch one exists.
   // iOS 15 has speechSynthesis but not its addEventListener (this stopped the whole start-up on an
   // older iPad); there the voices are simply read when an exercise is shown.
@@ -83,11 +81,9 @@ function init() {
   ['submit-button', 'next-button', 'speak-button'].forEach((id) => keepFocusOnTap(el(id)));
   optionalFeature(() => {
     if (!window.visualViewport) return;
-    // When the keyboard opens or the iPad turns: question back at the top, and resized to fit.
+    // When the iPad turns: question back at the top, and resized to fit.
     window.visualViewport.addEventListener('resize', keepExerciseInView);
   });
-  // Tapping the answer box brings the keyboard up; not every iPad reports that as a resize.
-  answerInputs.forEach((input) => input.addEventListener('focus', keepExerciseInView));
   el('delete-profile-button').addEventListener('click', onDeleteProfile);
   el('switch-profile-button').addEventListener('click', showProfiles);
   el('summary-switch-button').addEventListener('click', showProfiles);
@@ -403,8 +399,12 @@ function startSession() {
     exerciseCount: 0,
     exerciseStartedAt: null,
     previousSkillId: null,
-    followUps: [], // [{ skillId, dueAt }] fresh exercise to check understanding after a shown solution
+    followUps: [], // [{ skillId, dueAt, wordId? }] fresh exercise after a shown solution, or a word again
     followUpQueued: new Set(),
+    // Words to practise again from earlier sessions (js/review-words.js), and when the last one came.
+    reviewQueue: reviewWordsForSession(activeProfile(), selection.map((s) => s.skillId), record.id),
+    lastReviewAt: -Infinity,
+    wordsAgain: new Set(), // words already coming back this session
     masteredAsked: [], // mastered skills that already came up: once per session is enough
     examplesShown: [], // skills whose worked example was shown this session
     pendingPick: null, // the exercise waiting behind a worked example
@@ -418,8 +418,9 @@ function startSession() {
 }
 
 function nextExercise() {
+  // A word comes back with other words in between (dueAt); a skill not straight after itself.
   const dueIndex = session.followUps.findIndex(
-    (f) => f.dueAt <= session.exerciseCount && f.skillId !== session.previousSkillId
+    (f) => f.dueAt <= session.exerciseCount && (f.wordId || f.skillId !== session.previousSkillId)
   );
   let pick;
   // Confidence first: a session opens with exercises the child is good at, and right after a worked
@@ -439,8 +440,18 @@ function nextExercise() {
   session.justStruggled = false;
   if (!pick && dueIndex >= 0) {
     const [followUp] = session.followUps.splice(dueIndex, 1);
-    pick = { skillId: followUp.skillId, reason: 'controle na uitleg' };
+    pick = followUp.wordId
+      ? { skillId: followUp.skillId, wordId: followUp.wordId, review: true, reason: 'dit woord nog een keer' }
+      : { skillId: followUp.skillId, reason: 'controle na uitleg' };
   }
+  // Now and then a word that went wrong in an earlier session, never more than every third exercise.
+  const reviewDue = session.exerciseCount >= WARM_UP_EXERCISES
+    && session.exerciseCount - session.lastReviewAt >= REVIEW_EVERY_EXERCISES;
+  if (!pick && reviewDue && session.reviewQueue.length) {
+    const word = session.reviewQueue.shift();
+    pick = { skillId: word.skillId, wordId: word.wordId, review: true, reason: 'woord van een vorige keer nog eens' };
+  }
+  if (pick && pick.review) session.lastReviewAt = session.exerciseCount;
   if (!pick) {
     pick = pickNextSkill(session.skillIds, childSkillsById, profileSkillStates(), session.previousSkillId, session.groep, session.masteredAsked);
   }
@@ -467,12 +478,12 @@ function showExample(pick, skillState) {
   session.hintLevel = 0;
   session.awaitingNext = false;
   stopSpeaking();
+  el('answer-area').classList.add('hidden');
   updateSpeakButton();
   renderPrompt(currentExercise);
   const solution = getHint(currentExercise.exerciseType, MAX_HINT_LEVEL, currentExercise.hintContext);
   el('feedback').textContent = `${firstTime ? EXAMPLE_NEW : EXAMPLE_AGAIN} ${solution}`;
   el('feedback').className = 'feedback feedback-hint'; // the hint colour: nothing went wrong here
-  el('answer-area').classList.add('hidden');
   el('next-button').textContent = EXAMPLE_BUTTON;
   el('next-button').classList.remove('hidden');
   el('next-button').focus();
@@ -486,7 +497,12 @@ function renderExercise(pick) {
   const tierConfig = tierConfigFor(skill, skillState.tier);
   if (isMastered(skill, skillState, session.groep) && !session.masteredAsked.includes(skill.id)) session.masteredAsked.push(skill.id);
 
-  currentExercise = freshExercise(skill, tierConfig);
+  // A word to practise again is that word itself; otherwise one not asked yet this session.
+  currentExercise = pick.wordId
+    ? withoutSoundIfNeeded(Exercises[skill.exerciseType](tierConfig, skill, { wordId: pick.wordId }), skill, tierConfig)
+    : freshExercise(skill, tierConfig);
+  if (pick.wordId) session.asked.add(currentExercise.repeatKey);
+  if (pick.review) currentExercise.review = true;
   currentExercise.pickReason = pick.reason;
   currentExercise.ceilingChange = pick.ceilingChange;
   currentExercise.tier = skillState.tier;
@@ -496,76 +512,36 @@ function renderExercise(pick) {
   session.exerciseStartedAt = Date.now();
 
   stopSpeaking();
-  updateSpeakButton();
-  renderPrompt(currentExercise);
-  el('feedback').textContent = '';
-  el('feedback').className = 'feedback';
-
   session.awaitingNext = false;
   el('answer-area').classList.remove('hidden');
   el('next-button').classList.add('hidden');
   el('submit-button').classList.remove('hidden');
-  // Focus the first box before hiding any unused box: if the focused box were hidden first, the iPad
-  // closes the keyboard, and it can't reopen it when this runs from the auto-continue timer.
-  answerInputs[0].focus();
-  layoutAnswerFields();
+  updateSpeakButton();
+  renderPrompt(currentExercise);
+  el('feedback').textContent = currentExercise.silentMessage || '';
+  el('feedback').className = currentExercise.silentMessage ? 'feedback feedback-hint' : 'feedback';
+  answerBoard.clear();
   window.scrollTo(0, 0);
   fitSessionToScreen();
 }
 
-// The boxes this exercise needs, emptied: one or two.
-function layoutAnswerFields() {
-  answerInputs.forEach((input, i) => {
-    const field = currentExercise.answerFields[i];
-    input.value = '';
-    input.parentElement.classList.toggle('hidden', !field);
-    if (!field) return;
-    input.dataset.key = field.key;
-    input.parentElement.querySelector('.field-label').textContent = field.label || '';
+// The letter keyboard (decision T5): made once and emptied for every exercise. It has no text box, so
+// the iPad can't suggest, correct or dictate the word. One answer per exercise.
+let answerBoard = null;
+
+function buildAnswerBoard() {
+  answerBoard = createLetterKeyboard({
+    onEnter: onBoardEnter, // a keyboard attached to the iPad
+    locked: () => !session || session.awaitingNext || !!session.pendingPick || el('answer-area').classList.contains('hidden')
   });
+  el('answer-fields').innerHTML = '';
+  el('answer-fields').appendChild(answerBoard.element);
 }
 
-// The answer boxes are created once and reused for every exercise. On the iPad the keyboard only opens
-// on a tap, so the auto-continue (no tap) can only keep it up if the same box simply stays focused.
-let answerInputs = [];
-
-function buildAnswerInputs() {
-  const container = el('answer-fields');
-  container.innerHTML = '';
-  answerInputs = [0, 1].map((i) => {
-    const wrapper = Object.assign(document.createElement('label'), { className: 'answer-field' });
-    wrapper.appendChild(Object.assign(document.createElement('span'), { className: 'field-label' }));
-    const input = createAnswerInput(); // js/answer-input.js
-    input.addEventListener('keydown', (e) => onAnswerKeydown(e, input));
-    wrapper.appendChild(input);
-    container.appendChild(wrapper);
-    return input;
-  });
-}
-
-function activeInputs() {
-  return answerInputs.slice(0, currentExercise.answerFields.length);
-}
-
-function onAnswerKeydown(e, input) {
-  if (session.awaitingNext) {
-    // During the pause after a correct answer: Enter moves on now; other typing is ignored.
-    e.preventDefault();
-    if (e.key === 'Enter') onNext();
-    return;
-  }
-  if (e.key !== 'Enter') return;
-  // Without this, the same Enter press also "clicks" the Volgende button that
-  // receives focus after a shown solution, skipping the feedback entirely.
-  e.preventDefault();
-  // In a two-field answer, Enter in the first field moves on to the empty second one.
-  const inputs = activeInputs();
-  const next = inputs[inputs.indexOf(input) + 1];
-  if (next && next.value.trim() === '') {
-    next.focus();
-    return;
-  }
-  onSubmit();
+function onBoardEnter() {
+  if (!session || el('screen-session').classList.contains('hidden')) return;
+  if (session.awaitingNext || session.pendingPick || el('answer-area').classList.contains('hidden')) onNext();
+  else onSubmit();
 }
 
 // No exact repeats within a session while unused variations remain. Some skills are small, so after
@@ -576,11 +552,11 @@ function freshExercise(skill, tierConfig) {
   for (let tries = 0; tries < MAX_TRIES_FOR_NEW_EXERCISE; tries++) {
     exercise = Exercises[skill.exerciseType](tierConfig, skill);
     // The question text alone isn't enough: in a dictation every exercise asks the same question.
-    key = `${exercise.prompt}|${JSON.stringify(exercise.correctAnswer)}`;
+    key = exercise.repeatKey || `${exercise.prompt}|${JSON.stringify(exercise.correctAnswer)}`;
     if (!session.asked.has(key)) break;
   }
   session.asked.add(key);
-  return exercise;
+  return withoutSoundIfNeeded(exercise, skill, tierConfig); // js/listen.js
 }
 
 function renderPrompt(exercise) {
@@ -591,20 +567,28 @@ function renderPrompt(exercise) {
 
 function speakExercise() {
   if (!currentExercise || !speechEngine) return;
+  if (hasSound(currentExercise)) {
+    playExercise(); // js/listen.js: the word, its sentence and the word again
+    return;
+  }
   const parts = [currentExercise.speech || currentExercise.prompt];
   const feedback = el('feedback');
   if (feedback.textContent && !feedback.classList.contains('feedback-correct')) parts.push(feedback.textContent);
   speakText(parts.join(' '));
 }
 
+// 🔊: for every exercise with sound, and for young readers (reading the question aloud).
 function updateSpeakButton() {
-  el('speak-button').classList.toggle('hidden', !(activeProfile() && offersReadAloud(activeProfile()) && canSpeakDutch()));
+  const sound = hasSound(currentExercise) && canDictate();
+  const readAloud = !!activeProfile() && offersReadAloud(activeProfile()) && canSpeakDutch();
+  el('speak-button').classList.toggle('hidden', !(sound || readAloud));
+  el('speak-button').setAttribute('aria-label', sound ? 'Luister' : 'Lees voor');
+  if (currentExercise) updateListenControls();
 }
 
-// What the child typed, per answer box, as text.
+// What the child wrote, as text, under the key of the exercise's answer.
 function readAnswer() {
-  const values = {};
-  activeInputs().forEach((input) => { values[input.dataset.key] = normalizeAnswer(input.value); });
+  const values = { [currentExercise.answerFields[0].key]: normalizeAnswer(answerBoard.value()) };
   return { values, complete: Object.values(values).every((value) => value !== '') };
 }
 
@@ -675,8 +659,7 @@ function showHint(text = null) {
 }
 
 function clearAnswerFields() {
-  activeInputs().forEach((i) => { i.value = ''; });
-  answerInputs[0].focus();
+  answerBoard.clear();
 }
 
 function concludeExercise(solved) {
@@ -696,7 +679,10 @@ function concludeExercise(solved) {
   // Right but slow (pauses excluded): counts as right, but not towards a level up. Only for an
   // exercise that sets its own limit; `slowAfterMs` must leave out listening and reading time.
   const slow = recordedCorrect && !!currentExercise.slowAfterMs && spentMs > currentExercise.slowAfterMs;
-  const levelChange = recordAnswer(skill, skillState, recordedCorrect, groepCeilingTier(skill, session.groep), slow, {
+  // A word practised again was seen before, and an exercise without sound is an easier one in place of
+  // a dictation: neither says anything about the level (js/review-words.js, js/listen.js).
+  const countsForLevel = !currentExercise.review && !currentExercise.silent;
+  const levelChange = !countsForLevel ? null : recordAnswer(skill, skillState, recordedCorrect, groepCeilingTier(skill, session.groep), slow, {
     calibrationTop: groepStartTier(skill, session.groep),
     solutionShown: !solved,
     noDrop: session.droppedSkills.includes(skillId)
@@ -704,6 +690,7 @@ function concludeExercise(solved) {
   session.justStruggled = !solved;
   if (skillState.tier > tierBefore) session.levelUps.push(skill.category);
   if (skillState.tier < tierBefore) session.droppedSkills.push(skillId);
+  if (currentExercise.wordKey) noteWordResult(activeProfile(), currentExercise.wordKey, recordedCorrect, session.record.id);
   // A star for every exercise finished correctly, also after a hint: getting there counts.
   if (solved) {
     activeProfile().stars = (activeProfile().stars || 0) + 1;
@@ -724,6 +711,9 @@ function concludeExercise(solved) {
     seconds: Math.round(spentMs / 1000),
     reason: currentExercise.pickReason,
     levelChange: [currentExercise.ceilingChange, levelChange].filter(Boolean).join('; ') || null,
+    ...(currentExercise.wordId ? { wordId: currentExercise.wordId } : {}),
+    ...(currentExercise.review ? { review: true } : {}), // a word practised again: not for the level
+    ...(currentExercise.silent ? { silent: true } : {}), // without sound in place of a dictation
     ...(currentExercise.repeated ? { repeated: true } : {}) // the same wrong answer typed twice
   });
   session.record.activeSeconds = Math.round(session.activeMs / 1000);
@@ -733,7 +723,12 @@ function concludeExercise(solved) {
   session.results[skillId].attempts += 1;
   if (recordedCorrect) session.results[skillId].correctFirstTry += 1;
 
-  if (!solved && !session.followUpQueued.has(skillId)) {
+  const key = currentExercise.wordKey;
+  if (key && !recordedCorrect && !session.wordsAgain.has(key)) {
+    // A word not right the first time: the same word again later, with other words in between.
+    session.wordsAgain.add(key);
+    session.followUps.push({ skillId, wordId: currentExercise.wordId, dueAt: session.exerciseCount + randomInt(...REVIEW_AGAIN_AFTER) });
+  } else if (!key && !solved && !session.followUpQueued.has(skillId)) {
     // Never got it right, even with hints: check understanding again later with a fresh exercise.
     session.followUpQueued.add(skillId);
     session.followUps.push({ skillId, dueAt: session.exerciseCount + randomInt(2, 4) });
@@ -760,10 +755,11 @@ function concludeExercise(solved) {
     el('submit-button').classList.add('hidden');
     session.autoNextTimer = setTimeout(onNext, AUTO_NEXT_MS);
   } else {
-    // After a shown solution the child taps on, so it gets read (the keyboard goes down meanwhile).
+    // After a shown solution the child taps on, so it gets read.
     el('answer-area').classList.add('hidden');
     el('next-button').focus();
   }
+  updateListenControls();
   fitSessionToScreen();
 }
 
@@ -773,7 +769,7 @@ function pauseSession() {
   clearTimeout(session.autoNextTimer);
   session.autoNextTimer = null;
   session.pausedAt = Date.now();
-  if (document.activeElement) document.activeElement.blur(); // keyboard down
+  if (document.activeElement) document.activeElement.blur();
   showScreen('pause');
 }
 
@@ -783,12 +779,9 @@ function resumeSession() {
   session.exerciseStartedAt += Date.now() - session.pausedAt;
   session.pausedAt = null;
   showScreen('session');
-  // This tap is what lets the iPad open the keyboard again, so focus now, not later.
   if (session.awaitingNext) {
     onNext(); // paused during "Goed!": straight on to the next one
-  } else if (!el('answer-area').classList.contains('hidden')) {
-    answerInputs[0].focus();
-  } else {
+  } else if (el('answer-area').classList.contains('hidden')) {
     el('next-button').focus();
   }
   fitSessionToScreen();
